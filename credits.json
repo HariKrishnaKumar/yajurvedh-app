@@ -1,0 +1,95 @@
+{
+  "note": "Photos from Unsplash",
+  "items": [
+    {
+      "id": "executive-search",
+      "title": "Executive Search",
+      "source": "Unsplash / Yajurvedh design archive",
+      "files": {
+        "mobile": "images/cards/executive-search-800.webp",
+        "tablet": "images/cards/executive-search-1200.webp"
+      }
+    },
+    {
+      "id": "recruitment-process",
+      "title": "Recruitment Process",
+      "source": "Unsplash / Yajurvedh design archive",
+      "files": {
+        "mobile": "images/cards/recruitment-process-800.webp",
+        "tablet": "images/cards/recruitment-process-1200.webp"
+      }
+    },
+    {
+      "id": "talent-assessment",
+      "title": "Talent Assessment",
+      "source": "Unsplash / Yajurvedh design archive",
+      "files": {
+        "mobile": "images/cards/talent-assessment-800.webp",
+        "tablet": "images/cards/talent-assessment-1200.webp"
+      }
+    },
+    {
+      "id": "workforce-advisory",
+      "title": "Workforce Advisory",
+      "source": "Unsplash / Yajurvedh design archive",
+      "files": {
+        "mobile": "images/cards/workforce-advisory-800.webp",
+        "tablet": "images/cards/workforce-advisory-1200.webp"
+      }
+    },
+    {
+      "id": "boot-camp",
+      "title": "Boot Camp",
+      "source": "Unsplash / Yajurvedh design archive",
+      "files": {
+        "mobile": "images/cards/boot-camp-800.webp",
+        "tablet": "images/cards/boot-camp-1200.webp"
+      }
+    },
+    {
+      "id": "cognitive-skills",
+      "title": "Cognitive Skills",
+      "source": "Unsplash / Yajurvedh design archive",
+      "files": {
+        "mobile": "images/cards/cognitive-skills-800.webp",
+        "tablet": "images/cards/cognitive-skills-1200.webp"
+      }
+    },
+    {
+      "id": "hr-interviews",
+      "title": "HR Interviews",
+      "source": "Unsplash / Yajurvedh design archive",
+      "files": {
+        "mobile": "images/cards/hr-interviews-800.webp",
+        "tablet": "images/cards/hr-interviews-1200.webp"
+      }
+    },
+    {
+      "id": "business-analytics",
+      "title": "Business Analytics",
+      "source": "Unsplash / Yajurvedh design archive",
+      "files": {
+        "mobile": "images/cards/business-analytics-800.webp",
+        "tablet": "images/cards/business-analytics-1200.webp"
+      }
+    },
+    {
+      "id": "ai-digital-literacy",
+      "title": "AI & Digital Literacy",
+      "source": "Unsplash / Yajurvedh design archive",
+      "files": {
+        "mobile": "images/cards/ai-digital-literacy-800.webp",
+        "tablet": "images/cards/ai-digital-literacy-1200.webp"
+      }
+    },
+    {
+      "id": "entrepreneurship",
+      "title": "Entrepreneurship",
+      "source": "Unsplash / Yajurvedh design archive",
+      "files": {
+        "mobile": "images/cards/entrepreneurship-800.webp",
+        "tablet": "images/cards/entrepreneurship-1200.webp"
+      }
+    }
+  ]
+}

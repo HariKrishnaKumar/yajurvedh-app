@@ -1,0 +1,96 @@
+import { applySettingsToDom, getSettings } from './settings.js';
+import { applyFontFamily } from './ui/fonts.js';
+import { registerRoute, startRouter, setActiveCleanup } from './router.js';
+import { renderAppShell, updateShellActiveNav, dismissMenu } from './ui/shell.js';
+import { animatePageEnter } from './motion/index.js';
+import { renderHomePage } from './ui/pages/home.js';
+import { renderServicesPage } from './ui/pages/services.js';
+import { renderDashboardPage } from './ui/pages/dashboard.js';
+import { renderSignUpPage, renderSignInPage } from './ui/pages/auth-pages.js';
+import { renderAboutPage } from './ui/pages/about.js';
+
+const appRoot = document.getElementById('app');
+let shellMounted = false;
+let mainEl = null;
+
+function ensureShell(route) {
+  dismissMenu(true);
+  if (!shellMounted || !appRoot.querySelector('.app-shell')) {
+    mainEl = renderAppShell(appRoot, route);
+    shellMounted = true;
+  } else {
+    updateShellActiveNav(route);
+  }
+  return mainEl;
+}
+
+function mountAuth(renderer) {
+  dismissMenu(true);
+  shellMounted = false;
+  mainEl = null;
+  const cleanup = renderer(appRoot);
+  animatePageEnter(appRoot.firstElementChild);
+  return cleanup;
+}
+
+// 1. Apply persisted appearance & light/dark polarity immediately (no flash)
+applySettingsToDom();
+applyFontFamily(getSettings().fontFamily);
+
+// 2. Register routes (Profile Appearance page is dynamically code-split)
+registerRoute('/', () => {
+  const el = ensureShell('/');
+  const cleanup = renderHomePage(el);
+  animatePageEnter(el);
+  return cleanup;
+});
+
+registerRoute('/services', () => {
+  const el = ensureShell('/services');
+  const cleanup = renderServicesPage(el);
+  animatePageEnter(el);
+  return cleanup;
+});
+
+registerRoute('/dashboard', () => {
+  const el = ensureShell('/dashboard');
+  const cleanup = renderDashboardPage(el);
+  animatePageEnter(el);
+  return cleanup;
+});
+
+registerRoute('/profile', () => {
+  const el = ensureShell('/profile');
+  el.innerHTML = `<div class="yv-card yv-card-pad" style="display:flex;align-items:center;gap:12px;"><div class="skeleton" style="width:100%;height:120px;"></div></div>`;
+  let cancelled = false;
+  import('./ui/pages/profile.js').then(({ renderProfilePage }) => {
+    if (cancelled) return;
+    const cleanup = renderProfilePage(el);
+    animatePageEnter(el);
+    if (typeof cleanup === 'function') setActiveCleanup(cleanup);
+  });
+  return () => {
+    cancelled = true;
+  };
+});
+
+registerRoute('/about', () => {
+  const el = ensureShell('/profile');
+  renderAboutPage(el);
+  animatePageEnter(el);
+});
+
+registerRoute('/sign-up', () => mountAuth(renderSignUpPage));
+registerRoute('/sign-in', () => mountAuth(renderSignInPage));
+
+// 3. Register Service Worker for offline PWA support
+if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {
+      // ignore SW registration failure in restricted environments
+    });
+  });
+}
+
+// 4. Start SPA router
+startRouter();

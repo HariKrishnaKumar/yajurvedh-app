@@ -1,0 +1,32 @@
+{
+  "name": "yajurvedh-pwa",
+  "version": "2.4.0",
+  "private": true,
+  "type": "module",
+  "description": "Yajurvedh Enterprise HR & Recruitment Progressive Web App",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "export:gif": "node tools/gif/export-success.js"
+  },
+  "dependencies": {
+    "@iconify-json/ion": "^1.2.8",
+    "@iconify-json/material-symbols": "^1.2.103",
+    "@iconify-json/tabler": "^1.2.55",
+    "@phosphor-icons/core": "^2.1.1",
+    "@tweenjs/tween.js": "^25.0.0",
+    "animejs": "^5.1.0",
+    "gifenc": "^1.0.3",
+    "konva": "^10.14.0",
+    "lottie-web": "^5.13.0",
+    "lucide": "^1.97.0",
+    "motion": "^15.0.4",
+    "ola": "^1.2.2",
+    "shifty": "^3.0.6",
+    "two.js": "^0.8.26"
+  },
+  "devDependencies": {
+    "vite": "^8.4.6"
+  }
+}
