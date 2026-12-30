@@ -1,8 +1,11 @@
 import { COMPANY } from '../../data.js';
-import { Icon } from '../icons.js';
 import { renderUnifiedCard } from '../cards.js';
 import { bindMediaHandlers } from '../media.js';
 import { attachVelocityTilt, staggerEntrance } from '../../motion/index.js';
+
+function formatYajuTitle(title) {
+  return String(title || '').replace(/^Yaju-/, 'Yaju \u2013 ');
+}
 
 export function renderServicesPage(container) {
   const programCards = COMPANY.programs
@@ -15,9 +18,23 @@ export function renderServicesPage(container) {
         icon: prg.icon,
         alt: prg.alt,
         bullets: prg.bullets,
-        eager: idx < 2,
+        eager: idx < 3,
         kind: 'program',
-        actionHtml: `<a href="#/dashboard" class="focus-ring" style="display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--gold-text);"><span>View in dashboard</span>${Icon.render('arrowRight', { size: 16, active: true })}</a>`,
+      })
+    )
+    .join('');
+
+  const whyCards = COMPANY.services
+    .map((svc) =>
+      renderUnifiedCard({
+        id: svc.id,
+        photo: svc.photo,
+        alt: svc.alt,
+        title: svc.title,
+        tag: svc.tag,
+        icon: svc.icon,
+        bullets: svc.bullets,
+        kind: 'service',
       })
     )
     .join('');
@@ -28,22 +45,21 @@ export function renderServicesPage(container) {
         id: sol.id,
         photo: sol.photo,
         alt: sol.alt,
-        title: sol.title,
+        title: formatYajuTitle(sol.title),
         tag: sol.tag,
         icon: sol.icon,
         summary: sol.summary,
         kind: 'yaju-ai',
-        actionHtml: `<a href="#/dashboard" class="focus-ring" style="display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--gold-text);"><span>Request</span>${Icon.render('arrowRight', { size: 16, active: true })}</a>`,
       })
     )
     .join('');
 
   container.innerHTML = `
     <section style="display:flex;flex-direction:column;gap:12px;">
-      <span class="badge-outline-gold" style="align-self:flex-start;">Programs Offered · AI Enterprise Solutions</span>
+      <span class="badge-outline-gold" style="align-self:flex-start;">Programs · Why Yajurvedh · AI Solutions</span>
       <h1 class="font-display blur-fade-text" style="font-size:clamp(24px,3.6vw,32px);font-weight:700;">Services &amp; Programs</h1>
-      <p style="font-size:14px;color:var(--muted);max-width:680px;">
-        Explore all 8 Programs Offered and the 8-solution Yaju AI Enterprise Series built by Yajurvedh.
+      <p style="font-size:14px;color:var(--muted);max-width:720px;">
+        Explore every program, talent offering, and enterprise AI solution from Yajurvedh in one place.
       </p>
       <div class="pill-row" role="group" aria-label="Card state preview">
         <button type="button" class="state-pill is-active focus-ring" data-card-state="default">Default</button>
@@ -52,43 +68,60 @@ export function renderServicesPage(container) {
       </div>
     </section>
 
-    <!-- Programs Offered (8 cards) -->
-    <section aria-label="Programs Offered" style="display:flex;flex-direction:column;gap:16px;">
+    <!-- 1. Programs Offered (8 cards) -->
+    <section id="services-programs-section" aria-labelledby="heading-programs" style="display:flex;flex-direction:column;gap:16px;">
       <div class="section-head">
-        <h2 class="section-title">Programs Offered</h2>
+        <div>
+          <h2 id="heading-programs" class="section-title">Programs Offered</h2>
+          <p class="section-intro">Structured upskilling, assessment, and leadership readiness cohorts built for real-world careers.</p>
+        </div>
         <span class="badge-gold tabular-nums">${COMPANY.programs.length} programs</span>
       </div>
-      <div class="cards-grid-2" id="services-programs-grid">
+      <div class="services-grid-3" id="services-programs-grid">
         ${programCards}
       </div>
     </section>
 
-    <!-- AI Enterprise Solutions — Yaju series (8 cards) -->
-    <section aria-label="AI Enterprise Solutions" style="display:flex;flex-direction:column;gap:16px;">
+    <!-- 2. Why Yajurvedh (8 cards) -->
+    <section id="services-why-section" aria-labelledby="heading-why" style="display:flex;flex-direction:column;gap:16px;">
       <div class="section-head">
         <div>
-          <h2 class="section-title">AI Enterprise Solutions (Yaju series)</h2>
-          <p style="font-size:14px;color:var(--muted);margin-top:2px;">Data, knowledge, Microsoft Fabric, and AI compliance platforms.</p>
+          <h2 id="heading-why" class="section-title">Why Yajurvedh</h2>
+          <p class="section-intro">Direct industry access, practical exposure, and campus-to-corporate ecosystems that build confident talent.</p>
+        </div>
+        <span class="badge-gold tabular-nums">${COMPANY.services.length} offerings</span>
+      </div>
+      <div class="services-grid-3" id="services-why-grid">
+        ${whyCards}
+      </div>
+    </section>
+
+    <!-- 3. AI Enables Enterprise Solutions (8 cards) -->
+    <section id="services-yaju-section" aria-labelledby="heading-yaju" style="display:flex;flex-direction:column;gap:16px;">
+      <div class="section-head">
+        <div>
+          <h2 id="heading-yaju" class="section-title">AI Enables Enterprise Solutions</h2>
+          <p class="section-intro">Our Yaju suite accelerates data transformation, Microsoft Fabric migrations, edge intelligence, and AI governance.</p>
         </div>
         <span class="badge-gold tabular-nums">${COMPANY.aiSolutions.length} solutions</span>
       </div>
-      <div class="cards-grid-auto" id="services-yaju-grid">
+      <div class="services-grid-3" id="services-yaju-grid">
         ${yajuCards}
       </div>
     </section>
   `;
 
   bindMediaHandlers(container);
-  staggerEntrance(container.querySelectorAll('.media-card'), 40);
+  staggerEntrance(container.querySelectorAll('.media-card'), 25);
   const detachTilt = attachVelocityTilt(container.querySelectorAll('.tilt-card'));
 
   const pills = container.querySelectorAll('[data-card-state]');
-  const cards = container.querySelectorAll('#services-programs-grid .media-card');
+  const allCards = container.querySelectorAll('.media-card');
   pills.forEach((pill) => {
     pill.addEventListener('click', () => {
       const mode = pill.getAttribute('data-card-state');
       pills.forEach((p) => p.classList.toggle('is-active', p === pill));
-      cards.forEach((card) => {
+      allCards.forEach((card) => {
         const skel = card.querySelector('.card-skeleton');
         const img = card.querySelector('.media-img');
         const fb = card.querySelector('.media-fallback');

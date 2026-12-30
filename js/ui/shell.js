@@ -1,4 +1,5 @@
 import { Icon } from './icons.js';
+import { getUser } from '../auth.js';
 import { searchCatalog } from '../data.js';
 import { escapeHtml } from './media.js';
 import { renderThemeToggle, bindThemeToggle } from './theme-toggle.js';
@@ -11,12 +12,17 @@ import {
   closeOriginMenu,
 } from '../motion/index.js';
 
-const NAV_ITEMS = [
+const ALL_NAV_ITEMS = [
   { route: '/', label: 'Home', icon: 'home' },
   { route: '/services', label: 'Services', icon: 'services' },
-  { route: '/dashboard', label: 'Dashboard', icon: 'dashboard' },
+  { route: '/dashboard', label: 'Dashboard', icon: 'dashboard', adminOnly: true },
   { route: '/profile', label: 'Profile', icon: 'profile' },
 ];
+
+function getVisibleNavItems() {
+  const isAdmin = (getUser().role || '') === 'Admin';
+  return ALL_NAV_ITEMS.filter((item) => !item.adminOnly || isAdmin);
+}
 
 let menuState = { open: false, el: null, backdrop: null, trigger: null };
 let bottomTabPill = null;
@@ -28,7 +34,9 @@ export function renderAppShell(appRoot, activeRoute) {
   bottomTabPill = null;
   topTabPill = null;
 
-  const topPillItems = NAV_ITEMS.map((item) => {
+  const navItems = getVisibleNavItems();
+
+  const topPillItems = navItems.map((item) => {
     const active = item.route === activeRoute;
     return `
       <a
@@ -43,7 +51,7 @@ export function renderAppShell(appRoot, activeRoute) {
     `;
   }).join('');
 
-  const bottomItems = NAV_ITEMS.map((item) => {
+  const bottomItems = navItems.map((item) => {
     const active = item.route === activeRoute;
     return `
       <a
@@ -115,7 +123,7 @@ export function renderAppShell(appRoot, activeRoute) {
 
       <!-- Mobile Bottom Navigation (< 768px) with dual-edge elastic Tab Pill -->
       <nav class="bottom-nav" aria-label="Primary navigation">
-        <div class="bottom-nav-inner" id="bottom-nav">
+        <div class="bottom-nav-inner" id="bottom-nav" style="grid-template-columns:repeat(${navItems.length},1fr);">
           <span class="nav-pill-indicator" id="bottom-nav-indicator" aria-hidden="true"></span>
           ${bottomItems}
         </div>
@@ -260,10 +268,11 @@ function toggleMenu(trigger, kind) {
       </button>
     `;
   } else {
+    const isAdmin = (getUser().role || '') === 'Admin';
     menu.innerHTML = `
       <button type="button" class="menu-item focus-ring" data-nav="#/">${Icon.render('home', { size: 18 })}<span>Home</span></button>
       <button type="button" class="menu-item focus-ring" data-nav="#/services">${Icon.render('services', { size: 18 })}<span>Services &amp; Programs</span></button>
-      <button type="button" class="menu-item focus-ring" data-nav="#/dashboard">${Icon.render('dashboard', { size: 18 })}<span>Dashboard</span></button>
+      ${isAdmin ? `<button type="button" class="menu-item focus-ring" data-nav="#/dashboard">${Icon.render('dashboard', { size: 18 })}<span>Dashboard</span></button>` : ''}
       <button type="button" class="menu-item focus-ring" data-nav="#/profile">${Icon.render('profile', { size: 18 })}<span>Profile &amp; Appearance</span></button>
       <div class="menu-divider"></div>
       <button type="button" class="menu-item focus-ring" data-nav="#/sign-up">${Icon.render('user', { size: 18 })}<span>Create account</span></button>

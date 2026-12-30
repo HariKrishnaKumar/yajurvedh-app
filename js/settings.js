@@ -99,7 +99,7 @@ export function onColorModeChange(fn) {
 
 export function isReducedMotion() {
   const sys = typeof window !== 'undefined' && window.matchMedia
-    ? window.matchMedia('(prefers-color-scheme: reduce)').matches
+    ? window.matchMedia('(prefers-reduced-motion: reduce)').matches
     : false;
   return Boolean(current.reduceMotion || sys);
 }

@@ -1,4 +1,5 @@
 import { applySettingsToDom, getSettings } from './settings.js';
+import { getUser } from './auth.js';
 import { applyFontFamily } from './ui/fonts.js';
 import { registerRoute, startRouter, setActiveCleanup } from './router.js';
 import { renderAppShell, updateShellActiveNav, dismissMenu } from './ui/shell.js';
@@ -12,12 +13,15 @@ import { renderAboutPage } from './ui/pages/about.js';
 const appRoot = document.getElementById('app');
 let shellMounted = false;
 let mainEl = null;
+let lastShellIsAdmin = null;
 
 function ensureShell(route) {
   dismissMenu(true);
-  if (!shellMounted || !appRoot.querySelector('.app-shell')) {
+  const isAdmin = (getUser().role || '') === 'Admin';
+  if (!shellMounted || lastShellIsAdmin !== isAdmin || !appRoot.querySelector('.app-shell')) {
     mainEl = renderAppShell(appRoot, route);
     shellMounted = true;
+    lastShellIsAdmin = isAdmin;
   } else {
     updateShellActiveNav(route);
   }
@@ -53,7 +57,8 @@ registerRoute('/services', () => {
 });
 
 registerRoute('/dashboard', () => {
-  const el = ensureShell('/dashboard');
+  const isAdmin = (getUser().role || '') === 'Admin';
+  const el = ensureShell(isAdmin ? '/dashboard' : '');
   const cleanup = renderDashboardPage(el);
   animatePageEnter(el);
   return cleanup;

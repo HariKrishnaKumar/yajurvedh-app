@@ -47,6 +47,9 @@ const MAP = {
   close:       { ph: 'x',                lu: 'X',              ms: 'close-rounded',                  tb: 'x',               io: 'close-outline' },
   sun:         { ph: 'sun',              lu: 'Sun',            ms: 'light-mode-outline-rounded',     tb: 'sun',             io: 'sunny-outline' },
   moon:        { ph: 'moon',             lu: 'Moon',           ms: 'dark-mode-outline-rounded',      tb: 'moon',            io: 'moon-outline' },
+  edit:        { ph: 'pencil-simple',    lu: 'Pencil',         ms: 'edit-outline-rounded',           tb: 'pencil',          io: 'create-outline' },
+  trash:       { ph: 'trash',            lu: 'Trash2',         ms: 'delete-outline-rounded',         tb: 'trash',           io: 'trash-outline' },
+  more:        { ph: 'dots-three-vertical', lu: 'MoreVertical', ms: 'more-vert',                     tb: 'dots-vertical',   io: 'ellipsis-vertical' },
 };
 
 function extractInnerSvg(svgText) {

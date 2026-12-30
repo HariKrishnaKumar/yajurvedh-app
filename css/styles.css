@@ -1061,10 +1061,19 @@ input:focus-visible {
 /* Grids */
 .section-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .section-title { font-size: 22px; font-weight: 600; color: var(--text); }
+.section-intro { font-size: 14px; color: var(--muted); margin-top: 2px; max-width: 680px; }
 
 .cards-grid-2 { display: grid; grid-template-columns: 1fr; gap: var(--grid-gap); }
 @media (min-width: 744px) {
   .cards-grid-2 { grid-template-columns: repeat(2, 1fr); }
+}
+
+.services-grid-3 { display: grid; grid-template-columns: 1fr; gap: var(--grid-gap); }
+@media (min-width: 744px) {
+  .services-grid-3 { grid-template-columns: repeat(2, 1fr); }
+}
+@media (min-width: 1024px) {
+  .services-grid-3 { grid-template-columns: repeat(3, 1fr); }
 }
 
 .cards-grid-auto { display: grid; grid-template-columns: 1fr; gap: var(--grid-gap); }
@@ -1434,6 +1443,279 @@ input:focus-visible {
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+}
+
+/* Admin Workers Dashboard */
+.workers-header {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 14px;
+}
+.workers-add-btn {
+  width: 100%;
+  justify-content: center;
+}
+@media (min-width: 744px) {
+  .workers-header {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .workers-add-btn {
+    width: auto;
+    flex-shrink: 0;
+  }
+}
+
+.workers-count-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.workers-total-text {
+  font-size: clamp(24px, 4vw, 32px);
+  font-weight: 700;
+  color: var(--gold-text);
+  line-height: 1.2;
+}
+
+.workers-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.worker-swipe-wrap {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-card);
+}
+
+.worker-swipe-actions {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 156px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  z-index: 0;
+}
+.swipe-action-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  border: none;
+  height: 100%;
+  padding: 0 8px;
+}
+.swipe-action-edit {
+  background: var(--gold);
+  color: var(--on-gold);
+}
+.swipe-action-remove {
+  background: #EF4444;
+  color: #FFFFFF;
+}
+
+.worker-row {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 18px;
+  min-height: 74px;
+  touch-action: pan-y;
+  will-change: transform;
+  background-color: var(--card);
+}
+.worker-row-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.worker-name {
+  font-family: 'Poppins', var(--font-body);
+  font-weight: 600;
+  font-size: 15px;
+  line-height: 1.3;
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.worker-designation {
+  font-size: 13px;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.worker-row-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+.worker-mouse-actions {
+  display: none;
+  align-items: center;
+  gap: 4px;
+}
+@media (min-width: 744px) {
+  .worker-mouse-actions {
+    display: inline-flex;
+  }
+}
+.worker-icon-btn {
+  width: 38px;
+  height: 38px;
+}
+.worker-icon-danger:hover {
+  color: var(--danger);
+  background: var(--danger-soft-bg);
+}
+.menu-item-danger {
+  color: var(--danger-text);
+}
+.menu-item-danger:hover {
+  background: var(--danger-soft-bg);
+  color: var(--danger);
+}
+
+.workers-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 14px;
+  padding: 40px 24px;
+}
+
+.admin-restricted {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 12px;
+  padding: 44px 24px;
+  max-width: 560px;
+  margin: 16px auto;
+}
+.admin-restricted-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--gold-soft-bg);
+  border: 1px solid var(--gold-soft-border);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--gold-icon);
+}
+
+/* Worker Add/Edit & Remove Sheet (Bottom Sheet on phone, Centered Dialog on tablet+) */
+.worker-sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  background: var(--backdrop-color);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0;
+}
+.worker-sheet {
+  width: 100%;
+  max-width: 100%;
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+  padding: 12px 20px calc(20px + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  box-shadow: var(--shadow-elevated);
+}
+.worker-sheet-handle {
+  width: 40px;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--border-strong);
+  margin: 0 auto 2px;
+}
+.worker-sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.worker-sheet-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.worker-sheet-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  padding-top: 6px;
+}
+.worker-sheet-actions > button {
+  flex: 1;
+}
+@media (min-width: 744px) {
+  .worker-sheet-backdrop {
+    align-items: center;
+    padding: 20px;
+  }
+  .worker-sheet {
+    max-width: 440px;
+    border-radius: var(--radius-card);
+    padding: 24px;
+  }
+  .worker-sheet-handle {
+    display: none;
+  }
+  .worker-sheet-actions > button {
+    flex: 0 0 auto;
+    min-width: 112px;
+  }
+}
+
+.btn-hold-remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: var(--radius-pill);
+  background: var(--danger-soft-bg);
+  border: 1px solid var(--danger);
+  color: var(--danger-text);
+  font-weight: 600;
+  font-size: 14px;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+  transition: background-color 150ms ease-out;
+}
+.btn-hold-remove:hover {
+  background: var(--danger-focus);
 }
 
 /* Reduced Motion */
