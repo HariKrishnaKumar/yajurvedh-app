@@ -171,6 +171,8 @@ export function renderDashboardPage(container) {
               .map((s) =>
                 renderUnifiedCard({
                   id: s.id,
+                  photo: s.photo,
+                  alt: s.alt,
                   title: s.title,
                   tag: s.tag,
                   icon: s.icon,
@@ -196,6 +198,8 @@ export function renderDashboardPage(container) {
               .map((a) =>
                 renderUnifiedCard({
                   id: a.id,
+                  photo: a.photo,
+                  alt: a.alt,
                   title: a.title,
                   tag: a.tag,
                   icon: a.icon,

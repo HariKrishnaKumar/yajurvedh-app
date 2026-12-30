@@ -186,16 +186,37 @@ export function runSkeletonHandoff(skeletonEl, liveEl, delayMs = 300) {
   window.setTimeout(finish, isReducedMotion() ? 60 : delayMs);
 }
 
-// 3. Tab pill glide: spring stiffness 380, damping 32; icon 1.0 -> 1.08
-export function animateNavPill(indicatorEl, xPx, iconWrapEl) {
+// 3. Tab pill glide: single shared-layout pill, spring stiffness 380, damping 32; icon 1.0 -> 1.08 -> 1.0
+export function animateNavPill(indicatorEl, xPx, iconWrapEl, { widthPx = null, immediate = false } = {}) {
   if (!indicatorEl) return;
-  if (isReducedMotion()) {
+
+  if (widthPx !== null && widthPx > 0) {
+    if (immediate || isReducedMotion()) {
+      indicatorEl.style.width = `${widthPx}px`;
+    }
+  }
+
+  if (immediate) {
+    indicatorEl.style.opacity = '1';
     indicatorEl.style.transform = `translateX(${xPx}px)`;
+    if (widthPx !== null && widthPx > 0) indicatorEl.style.width = `${widthPx}px`;
     return;
   }
+
+  if (isReducedMotion()) {
+    indicatorEl.style.transform = `translateX(${xPx}px)`;
+    if (widthPx !== null && widthPx > 0) indicatorEl.style.width = `${widthPx}px`;
+    motionAnimate(indicatorEl, { opacity: [0.35, 1] }, { duration: 0.12, ease: 'ease-out' });
+    return;
+  }
+
+  const target = widthPx !== null && widthPx > 0
+    ? { transform: `translateX(${xPx}px)`, width: `${widthPx}px` }
+    : { transform: `translateX(${xPx}px)` };
+
   const ctrl = motionAnimate(
     indicatorEl,
-    { transform: `translateX(${xPx}px)` },
+    target,
     { type: motionSpring, stiffness: 380, damping: 32 }
   );
   trackAnim(ctrl?.finished);
@@ -204,9 +225,18 @@ export function animateNavPill(indicatorEl, xPx, iconWrapEl) {
     motionAnimate(
       iconWrapEl,
       { transform: ['scale(1)', 'scale(1.08)', 'scale(1)'] },
-      { duration: 0.2, ease: [0.2, 0, 0, 1] }
+      { duration: 0.32, ease: [0.2, 0, 0, 1] }
     );
   }
+}
+
+export function animateActiveTabPress(iconWrapEl) {
+  if (!iconWrapEl || isReducedMotion()) return;
+  motionAnimate(
+    iconWrapEl,
+    { transform: ['scale(1)', 'scale(0.94)', 'scale(1)'] },
+    { duration: 0.12, ease: [0.2, 0, 0, 1] }
+  );
 }
 
 // 4. Toggle squash: stretch 1.2x X, squash 0.85x Y for 120ms, spring back

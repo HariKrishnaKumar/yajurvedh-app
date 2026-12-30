@@ -2,6 +2,246 @@
   "note": "Photos from Unsplash",
   "items": [
     {
+      "id": "recruitment",
+      "group": "Why Yajurvedh",
+      "file": "why-recruitment",
+      "title": "Recruitment",
+      "photographer": "Resume Genius",
+      "photographerUrl": "https://unsplash.com/@resumegenius",
+      "url": "https://unsplash.com/photos/a-woman-is-reading-a-resume-at-a-table-9si2noVCVH8",
+      "license": "Unsplash",
+      "source": "Resume Genius (Unsplash)",
+      "files": {
+        "mobile": "images/photos/why-recruitment-800.webp",
+        "tablet": "images/photos/why-recruitment-1600.webp"
+      }
+    },
+    {
+      "id": "internship-opportunities",
+      "group": "Why Yajurvedh",
+      "file": "why-internship",
+      "title": "Internship Opportunities",
+      "photographer": "Microsoft Copilot",
+      "photographerUrl": "https://unsplash.com/@microsoftcopilot",
+      "url": "https://unsplash.com/photos/person-working-at-desk-with-laptop-and-phone-oTDuuLUhH20",
+      "license": "Unsplash",
+      "source": "Microsoft Copilot (Unsplash)",
+      "files": {
+        "mobile": "images/photos/why-internship-800.webp",
+        "tablet": "images/photos/why-internship-1600.webp"
+      }
+    },
+    {
+      "id": "workshop-by-ceos",
+      "group": "Why Yajurvedh",
+      "file": "why-ceo-workshop",
+      "title": "Workshop by CEOs",
+      "photographer": "Product School",
+      "photographerUrl": "https://unsplash.com/@productschool",
+      "url": "https://unsplash.com/photos/man-standing-on-stage-S3hhrqLrgYM",
+      "license": "Unsplash",
+      "source": "Product School (Unsplash)",
+      "files": {
+        "mobile": "images/photos/why-ceo-workshop-800.webp",
+        "tablet": "images/photos/why-ceo-workshop-1600.webp"
+      }
+    },
+    {
+      "id": "industry-visit",
+      "group": "Why Yajurvedh",
+      "file": "why-industry-visit",
+      "title": "Industry Visit",
+      "photographer": "Andreas Conrad FrontRowSociety",
+      "photographerUrl": "https://unsplash.com/@frontrowsociety_net",
+      "url": "https://unsplash.com/photos/people-walking-through-automotive-assembly-plant-_lOeUci1XTg",
+      "license": "Unsplash",
+      "source": "Andreas Conrad FrontRowSociety (Unsplash)",
+      "files": {
+        "mobile": "images/photos/why-industry-visit-800.webp",
+        "tablet": "images/photos/why-industry-visit-1600.webp"
+      }
+    },
+    {
+      "id": "hr-summit",
+      "group": "Why Yajurvedh",
+      "file": "why-hr-summit",
+      "title": "HR Summit",
+      "photographer": "Jacob McGowin",
+      "photographerUrl": "https://unsplash.com/@bamaham93",
+      "url": "https://unsplash.com/photos/audience-watches-a-choir-perform-on-stage-Bi9GPBn34Kk",
+      "license": "Unsplash",
+      "source": "Jacob McGowin (Unsplash)",
+      "files": {
+        "mobile": "images/photos/why-hr-summit-800.webp",
+        "tablet": "images/photos/why-hr-summit-1600.webp"
+      }
+    },
+    {
+      "id": "live-projects",
+      "group": "Why Yajurvedh",
+      "file": "why-live-projects",
+      "title": "Live Projects",
+      "photographer": "litoon dev",
+      "photographerUrl": "https://unsplash.com/@litoondev",
+      "url": "https://unsplash.com/photos/two-men-looking-intently-at-a-computer-screen-E8pqwxaS6ko",
+      "license": "Unsplash",
+      "source": "litoon dev (Unsplash)",
+      "files": {
+        "mobile": "images/photos/why-live-projects-800.webp",
+        "tablet": "images/photos/why-live-projects-1600.webp"
+      }
+    },
+    {
+      "id": "entrepreneurship",
+      "group": "Why Yajurvedh",
+      "file": "why-entrepreneurship",
+      "title": "Entrepreneurship",
+      "photographer": "Austin Distel",
+      "photographerUrl": "https://unsplash.com/@austindistel",
+      "url": "https://unsplash.com/photos/three-men-sitting-while-using-laptops-and-watching-man-beside-whiteboard-wD1LRb9OeEo",
+      "license": "Unsplash",
+      "source": "Austin Distel (Unsplash)",
+      "files": {
+        "mobile": "images/photos/why-entrepreneurship-800.webp",
+        "tablet": "images/photos/why-entrepreneurship-1600.webp"
+      }
+    },
+    {
+      "id": "tech-symposium",
+      "group": "Why Yajurvedh",
+      "file": "why-tech-symposium",
+      "title": "Tech Symposium",
+      "photographer": "Headway",
+      "photographerUrl": "https://unsplash.com/@headwayio",
+      "url": "https://unsplash.com/photos/crowd-of-people-sitting-on-chairs-inside-room-F2KRf_QfCqw",
+      "license": "Unsplash",
+      "source": "Headway (Unsplash)",
+      "files": {
+        "mobile": "images/photos/why-tech-symposium-800.webp",
+        "tablet": "images/photos/why-tech-symposium-1600.webp"
+      }
+    },
+    {
+      "id": "yaju-san",
+      "group": "Yaju AI",
+      "file": "ai-san",
+      "title": "Yaju-San",
+      "photographer": "Gorilla ROI Data Connector",
+      "photographerUrl": "https://unsplash.com/@gorillaroi",
+      "url": "https://unsplash.com/photos/hands-typing-on-a-laptop-displaying-a-data-spreadsheet-9fZuqBYlV1w",
+      "license": "Unsplash",
+      "source": "Gorilla ROI Data Connector (Unsplash)",
+      "files": {
+        "mobile": "images/photos/ai-san-800.webp",
+        "tablet": "images/photos/ai-san-1600.webp"
+      }
+    },
+    {
+      "id": "yaju-mesh",
+      "group": "Yaju AI",
+      "file": "ai-mesh",
+      "title": "Yaju-Mesh",
+      "photographer": "M ACCELERATOR",
+      "photographerUrl": "https://unsplash.com/@m_accelerator",
+      "url": "https://unsplash.com/photos/a-group-of-people-standing-in-a-room-yTsy3PYFPtc",
+      "license": "Unsplash",
+      "source": "M ACCELERATOR (Unsplash)",
+      "files": {
+        "mobile": "images/photos/ai-mesh-800.webp",
+        "tablet": "images/photos/ai-mesh-1600.webp"
+      }
+    },
+    {
+      "id": "yaju-len",
+      "group": "Yaju AI",
+      "file": "ai-len",
+      "title": "Yaju-Len",
+      "photographer": "Taylor Vick",
+      "photographerUrl": "https://unsplash.com/@tvick",
+      "url": "https://unsplash.com/photos/cable-network-M5tzZtFCOfs",
+      "license": "Unsplash",
+      "source": "Taylor Vick (Unsplash)",
+      "files": {
+        "mobile": "images/photos/ai-len-800.webp",
+        "tablet": "images/photos/ai-len-1600.webp"
+      }
+    },
+    {
+      "id": "yaju-flip",
+      "group": "Yaju AI",
+      "file": "ai-flip",
+      "title": "Yaju-Flip",
+      "photographer": "ThisisEngineering",
+      "photographerUrl": "https://unsplash.com/@thisisengineering",
+      "url": "https://unsplash.com/photos/black-flat-screen-computer-monitor-hoivM01c-vg",
+      "license": "Unsplash",
+      "source": "ThisisEngineering (Unsplash)",
+      "files": {
+        "mobile": "images/photos/ai-flip-800.webp",
+        "tablet": "images/photos/ai-flip-1600.webp"
+      }
+    },
+    {
+      "id": "yaju-mint",
+      "group": "Yaju AI",
+      "file": "ai-mint",
+      "title": "Yaju-Mint",
+      "photographer": "Axel Richter",
+      "photographerUrl": "https://unsplash.com/@trisolarian",
+      "url": "https://unsplash.com/photos/a-couple-of-electronic-devices-sitting-on-top-of-a-table-Ky0B3cBJGKo",
+      "license": "Unsplash",
+      "source": "Axel Richter (Unsplash)",
+      "files": {
+        "mobile": "images/photos/ai-mint-800.webp",
+        "tablet": "images/photos/ai-mint-1600.webp"
+      }
+    },
+    {
+      "id": "yaju-anex",
+      "group": "Yaju AI",
+      "file": "ai-anex",
+      "title": "Yaju-Anex",
+      "photographer": "Scott Rodgerson",
+      "photographerUrl": "https://unsplash.com/@scottrodgerson",
+      "url": "https://unsplash.com/photos/a-bunch-of-blue-wires-connected-to-each-other-PSpf_XgOM5w",
+      "license": "Unsplash",
+      "source": "Scott Rodgerson (Unsplash)",
+      "files": {
+        "mobile": "images/photos/ai-anex-800.webp",
+        "tablet": "images/photos/ai-anex-1600.webp"
+      }
+    },
+    {
+      "id": "yaju-den",
+      "group": "Yaju AI",
+      "file": "ai-den",
+      "title": "Yaju-Den",
+      "photographer": "Arisa Chattasa",
+      "photographerUrl": "https://unsplash.com/@golfarisa",
+      "url": "https://unsplash.com/photos/restaurant-menus-on-clipboards-close-up-0LaBRkmH4fM",
+      "license": "Unsplash",
+      "source": "Arisa Chattasa (Unsplash)",
+      "files": {
+        "mobile": "images/photos/ai-den-800.webp",
+        "tablet": "images/photos/ai-den-1600.webp"
+      }
+    },
+    {
+      "id": "yaju-kiev",
+      "group": "Yaju AI",
+      "file": "ai-kiev",
+      "title": "Yaju-Kiev",
+      "photographer": "Anastassia Anufrieva",
+      "photographerUrl": "https://unsplash.com/@antoie",
+      "url": "https://unsplash.com/photos/a-woman-sitting-at-a-table-reading-a-paper-ecHGTPfjNfA",
+      "license": "Unsplash",
+      "source": "Anastassia Anufrieva (Unsplash)",
+      "files": {
+        "mobile": "images/photos/ai-kiev-800.webp",
+        "tablet": "images/photos/ai-kiev-1600.webp"
+      }
+    },
+    {
       "id": "executive-search",
       "title": "Executive Search",
       "source": "Unsplash / Yajurvedh design archive",
@@ -80,15 +320,6 @@
       "files": {
         "mobile": "images/cards/ai-digital-literacy-800.webp",
         "tablet": "images/cards/ai-digital-literacy-1200.webp"
-      }
-    },
-    {
-      "id": "entrepreneurship",
-      "title": "Entrepreneurship",
-      "source": "Unsplash / Yajurvedh design archive",
-      "files": {
-        "mobile": "images/cards/entrepreneurship-800.webp",
-        "tablet": "images/cards/entrepreneurship-1200.webp"
       }
     }
   ]

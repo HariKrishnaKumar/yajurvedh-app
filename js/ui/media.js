@@ -7,10 +7,10 @@
  * - gold gradient fallback with program/service initial if missing
  * - dark overlay via CSS ::after pseudo-element on .media-frame
  */
-export function renderMediaPicture({ id, title, alt, eager = false }) {
+export function renderMediaPicture({ id, photo = null, title, alt, eager = false }) {
   const initial = (title || 'Y').trim().charAt(0).toUpperCase();
-  const mobileSrc = `./images/cards/${id}-800.webp`;
-  const tabletSrc = `./images/cards/${id}-1200.webp`;
+  const mobileSrc = photo ? `./images/photos/${photo}-800.webp` : `./images/cards/${id}-800.webp`;
+  const tabletSrc = photo ? `./images/photos/${photo}-1600.webp` : `./images/cards/${id}-1200.webp`;
 
   return `
     <div class="media-blur-placeholder" aria-hidden="true"></div>
@@ -20,11 +20,11 @@ export function renderMediaPicture({ id, title, alt, eager = false }) {
         src="${mobileSrc}"
         alt="${escapeAttr(alt || title)}"
         width="800"
-        height="447"
+        height="533"
         loading="${eager ? 'eager' : 'lazy'}"
         decoding="${eager ? 'sync' : 'async'}"
         class="media-img"
-        data-media-id="${escapeAttr(id)}"
+        data-media-id="${escapeAttr(photo || id)}"
       />
     </picture>
     <div class="media-fallback" hidden aria-hidden="true">

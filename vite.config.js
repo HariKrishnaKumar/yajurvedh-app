@@ -54,7 +54,7 @@ function pwaAssetsPlugin() {
       const swSrc = path.join(root, 'sw.js');
       if (fs.existsSync(swSrc)) {
         const files = collectFiles(dist, dist)
-          .filter((f) => !f.endsWith('.mp4') && !f.endsWith('/.nojekyll') && !f.includes('/cards/'))
+          .filter((f) => !f.endsWith('.mp4') && !f.endsWith('/.nojekyll') && !f.includes('/cards/') && !f.includes('/photos/'))
           .map((f) => encodeURI(f))
           .sort();
         const precacheList = ['./', ...files];

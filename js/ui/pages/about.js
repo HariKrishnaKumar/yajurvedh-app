@@ -1,6 +1,6 @@
 import { loadCredits } from '../../data.js';
 import { Icon } from '../icons.js';
-import { escapeHtml } from '../media.js';
+import { escapeHtml, escapeAttr } from '../media.js';
 
 export function renderAboutPage(container) {
   container.innerHTML = `
@@ -13,20 +13,20 @@ export function renderAboutPage(container) {
         </div>
       </div>
       <p style="font-size:14px;color:var(--muted);max-width:680px;">
-        Connecting great ambition with noble companies. Built as an offline-ready dark-only Progressive Web App with customizable icon packs, typefaces, themes, and reduced-motion-aware interactions.
+        Connecting great ambition with noble companies. Built as an offline-ready Progressive Web App with dual light/dark themes, customizable icon packs, typefaces, and reduced-motion-aware interactions.
       </p>
     </section>
 
     <section class="yv-card yv-card-pad" style="display:flex;flex-direction:column;gap:14px;">
       <div class="section-head">
-        <h2 class="section-title">Photography credits</h2>
+        <h2 class="section-title">Photo credits</h2>
         <span class="badge-outline-gold">Photos from Unsplash</span>
       </div>
       <p style="font-size:14px;color:var(--muted);">
-        Photos from Unsplash and the Yajurvedh design archive. Attribution metadata is stored in <code>credits.json</code>.
+        Documentary photographs for <strong>Why Yajurvedh</strong> and <strong>AI Enterprise Solutions (Yaju series)</strong> are sourced from Unsplash. Full metadata is stored in <code>credits.json</code>.
       </p>
       <div id="credits-list" class="list-group" style="border:1px solid var(--border-color);border-radius:var(--radius-input);">
-        <div class="list-row"><span style="color:var(--muted);font-size:13px;">Loading credits…</span></div>
+        <div class="list-row"><span style="color:var(--muted);font-size:13px;">Loading photo credits…</span></div>
       </div>
     </section>
 
@@ -54,16 +54,25 @@ export function renderAboutPage(container) {
       return;
     }
     list.innerHTML = items
-      .map(
-        (item) => `
+      .map((item) => {
+        const photographer = item.photographer || item.source || 'Unsplash';
+        const link = item.url || '';
+        const license = item.license || 'Unsplash';
+        const authorHtml = item.photographerUrl
+          ? `<a href="${escapeAttr(item.photographerUrl)}" target="_blank" rel="noopener noreferrer" class="focus-ring" style="color:var(--gold-text);text-decoration:underline;">${escapeHtml(photographer)}</a>`
+          : `<span>${escapeHtml(photographer)}</span>`;
+        const photoLink = link
+          ? `<a href="${escapeAttr(link)}" target="_blank" rel="noopener noreferrer" class="badge-outline-gold focus-ring" style="white-space:nowrap;">${escapeHtml(license)}</a>`
+          : `<span class="badge-outline-gold" style="white-space:nowrap;">${escapeHtml(license)}</span>`;
+        return `
       <div class="list-row">
-        <div style="display:flex;flex-direction:column;gap:2px;">
+        <div style="display:flex;flex-direction:column;gap:2px;min-width:0;">
           <span style="font-size:14px;font-weight:500;">${escapeHtml(item.title)}</span>
-          <span style="font-size:12px;color:var(--muted);">${escapeHtml(item.source)}</span>
+          <span style="font-size:12px;color:var(--muted);">Photo by ${authorHtml}</span>
         </div>
-        <span style="font-size:11px;color:var(--gold-text);white-space:nowrap;">${escapeHtml(item.id)}</span>
-      </div>`
-      )
+        ${photoLink}
+      </div>`;
+      })
       .join('');
   });
 }

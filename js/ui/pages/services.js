@@ -26,6 +26,8 @@ export function renderServicesPage(container) {
     .map((sol) =>
       renderUnifiedCard({
         id: sol.id,
+        photo: sol.photo,
+        alt: sol.alt,
         title: sol.title,
         tag: sol.tag,
         icon: sol.icon,

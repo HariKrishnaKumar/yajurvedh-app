@@ -8,6 +8,7 @@ import { renderMediaPicture, escapeHtml } from './media.js';
 export function renderUnifiedCard({
   id,
   imageId = null,
+  photo = null,
   title,
   tag = 'Program',
   icon = 'sparkles',
@@ -20,13 +21,13 @@ export function renderUnifiedCard({
   tilt = true,
   kind = 'card',
 }) {
-  const hasPhoto = Boolean(imageId);
+  const hasPhoto = Boolean(photo || imageId);
   const initial = (title || 'Y').replace(/^Yaju-/i, '').trim().charAt(0).toUpperCase();
 
   const headerVisual = hasPhoto
     ? `
       <div class="media-frame">
-        ${renderMediaPicture({ id: imageId, title, alt: alt || title, eager })}
+        ${renderMediaPicture({ id: imageId || id, photo, title, alt: alt || title, eager })}
         <div class="card-skeleton skeleton skeleton-overlay" hidden aria-hidden="true"></div>
         <span class="media-pill">${escapeHtml(tag)}</span>
         <h3 class="media-overlay-title">${escapeHtml(title)}</h3>

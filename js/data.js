@@ -160,6 +160,8 @@ export const COMPANY = {
   services: [
     {
       id: 'recruitment',
+      photo: 'why-recruitment',
+      alt: 'Recruiter reviewing candidate resumes at an office desk',
       title: 'Recruitment',
       tag: 'Why Yajurvedh',
       icon: 'userSearch',
@@ -171,6 +173,8 @@ export const COMPANY = {
     },
     {
       id: 'internship-opportunities',
+      photo: 'why-internship',
+      alt: 'Intern working on a laptop at an office desk',
       title: 'Internship Opportunities',
       tag: 'Why Yajurvedh',
       icon: 'graduation',
@@ -182,6 +186,8 @@ export const COMPANY = {
     },
     {
       id: 'workshop-by-ceos',
+      photo: 'why-ceo-workshop',
+      alt: 'Speaker presenting a leadership workshop on a conference stage',
       title: 'Workshop by CEOs',
       tag: 'Why Yajurvedh',
       icon: 'users',
@@ -193,6 +199,8 @@ export const COMPANY = {
     },
     {
       id: 'industry-visit',
+      photo: 'why-industry-visit',
+      alt: 'Professionals touring a modern industrial plant facility',
       title: 'Industry Visit',
       tag: 'Why Yajurvedh',
       icon: 'building',
@@ -204,6 +212,8 @@ export const COMPANY = {
     },
     {
       id: 'hr-summit',
+      photo: 'why-hr-summit',
+      alt: 'Attendees networking during an HR summit in a conference hall',
       title: 'HR Summit',
       tag: 'Why Yajurvedh',
       icon: 'handshake',
@@ -215,6 +225,8 @@ export const COMPANY = {
     },
     {
       id: 'live-projects',
+      photo: 'why-live-projects',
+      alt: 'Developers collaborating on a live project screen',
       title: 'Live Projects',
       tag: 'Why Yajurvedh',
       icon: 'clipboard',
@@ -226,6 +238,8 @@ export const COMPANY = {
     },
     {
       id: 'entrepreneurship',
+      photo: 'why-entrepreneurship',
+      alt: 'Startup founders brainstorming ideas in a bright office',
       title: 'Entrepreneurship',
       tag: 'Why Yajurvedh',
       icon: 'lightbulb',
@@ -237,6 +251,8 @@ export const COMPANY = {
     },
     {
       id: 'tech-symposium',
+      photo: 'why-tech-symposium',
+      alt: 'Audience watching a technology symposium presentation',
       title: 'Tech Symposium',
       tag: 'Why Yajurvedh',
       icon: 'cpu',
@@ -250,6 +266,8 @@ export const COMPANY = {
   aiSolutions: [
     {
       id: 'yaju-san',
+      photo: 'ai-san',
+      alt: 'Business data analytics charts displayed for enterprise insights',
       title: 'Yaju-San',
       tag: 'Yaju AI',
       icon: 'chart',
@@ -257,6 +275,8 @@ export const COMPANY = {
     },
     {
       id: 'yaju-mesh',
+      photo: 'ai-mesh',
+      alt: 'Team members collaborating and sharing knowledge in an office',
       title: 'Yaju-Mesh',
       tag: 'Yaju AI',
       icon: 'compass',
@@ -264,6 +284,8 @@ export const COMPANY = {
     },
     {
       id: 'yaju-len',
+      photo: 'ai-len',
+      alt: 'Enterprise data center server racks supporting cloud migration',
       title: 'Yaju-Len',
       tag: 'Yaju AI',
       icon: 'fileCheck',
@@ -271,6 +293,8 @@ export const COMPANY = {
     },
     {
       id: 'yaju-flip',
+      photo: 'ai-flip',
+      alt: 'Engineer reviewing industrial plant technical drawings',
       title: 'Yaju-Flip',
       tag: 'Yaju AI',
       icon: 'hardHat',
@@ -278,6 +302,8 @@ export const COMPANY = {
     },
     {
       id: 'yaju-mint',
+      photo: 'ai-mint',
+      alt: 'Hardware devices used for edge computing and machine learning',
       title: 'Yaju-Mint',
       tag: 'Yaju AI',
       icon: 'cpu',
@@ -285,6 +311,8 @@ export const COMPANY = {
     },
     {
       id: 'yaju-anex',
+      photo: 'ai-anex',
+      alt: 'Secure cloud networking aisle inside a data center',
       title: 'Yaju-Anex',
       tag: 'Yaju AI',
       icon: 'shield',
@@ -292,6 +320,8 @@ export const COMPANY = {
     },
     {
       id: 'yaju-den',
+      photo: 'ai-den',
+      alt: 'Organized enterprise documentation and research materials in an office',
       title: 'Yaju-Den',
       tag: 'Yaju AI',
       icon: 'brain',
@@ -299,6 +329,8 @@ export const COMPANY = {
     },
     {
       id: 'yaju-kiev',
+      photo: 'ai-kiev',
+      alt: 'Compliance and audit governance documents reviewed at a desk',
       title: 'Yaju-Kiev',
       tag: 'Yaju AI',
       icon: 'lock',

@@ -7,6 +7,7 @@ import {
   animateSearchClose,
   staggerSearchResults,
   animateNavPill,
+  animateActiveTabPress,
   openOriginMenu,
   closeOriginMenu,
 } from '../motion/index.js';
@@ -19,23 +20,22 @@ const NAV_ITEMS = [
 ];
 
 let menuState = { open: false, el: null, backdrop: null, trigger: null };
+let hasMountedNav = false;
 
 export function renderAppShell(appRoot, activeRoute) {
-  const railItems = NAV_ITEMS.map((item) => {
-    const active = item.route === activeRoute;
-    return `
-      <a href="#${item.route}" class="rail-item focus-ring ${active ? 'is-active' : ''}" data-nav-route="${item.route}" ${active ? 'aria-current="page"' : ''}>
-        ${Icon.render(item.icon, { size: 20 })}
-        <span class="rail-label">${item.label}</span>
-      </a>
-    `;
-  }).join('');
+  hasMountedNav = false;
 
-  const tabletItems = NAV_ITEMS.map((item) => {
+  const topPillItems = NAV_ITEMS.map((item) => {
     const active = item.route === activeRoute;
     return `
-      <a href="#${item.route}" class="tablet-nav-item focus-ring ${active ? 'is-active' : ''}" data-nav-route="${item.route}" ${active ? 'aria-current="page"' : ''}>
-        <span>${item.label}</span>
+      <a
+        href="#${item.route}"
+        class="top-pill-item focus-ring ${active ? 'is-active' : ''}"
+        data-nav-route="${item.route}"
+        aria-label="${item.label}"
+        ${active ? 'aria-current="page"' : ''}
+      >
+        <span class="top-pill-label">${item.label}</span>
       </a>
     `;
   }).join('');
@@ -43,95 +43,76 @@ export function renderAppShell(appRoot, activeRoute) {
   const bottomItems = NAV_ITEMS.map((item) => {
     const active = item.route === activeRoute;
     return `
-      <a href="#${item.route}" class="bottom-nav-item focus-ring ${active ? 'is-active' : ''}" data-nav-route="${item.route}" ${active ? 'aria-current="page"' : ''}>
-        <span class="nav-icon-wrap" style="display:inline-flex;">
-          ${Icon.render(item.icon, { size: 22, active })}
+      <a
+        href="#${item.route}"
+        class="bottom-nav-item focus-ring ${active ? 'is-active' : ''}"
+        data-nav-route="${item.route}"
+        aria-label="${item.label}"
+        ${active ? 'aria-current="page"' : ''}
+      >
+        <span class="bottom-nav-content">
+          <span class="nav-icon-wrap">
+            ${Icon.render(item.icon, { size: 22, active })}
+          </span>
+          <span class="bottom-nav-label">${item.label}</span>
         </span>
-        <span class="bottom-nav-label">${item.label}</span>
       </a>
     `;
   }).join('');
 
   appRoot.innerHTML = `
-    <div class="app-shell with-nav">
-      <!-- Desktop / Wide Tablet Side Rail (>= 1024px) -->
-      <aside id="side-rail" class="side-rail" aria-label="Sidebar navigation">
-        <div>
-          <div class="side-rail-brand">
-            <a href="#/" class="topbar-brand focus-ring">
-              <img src="./images/logo.webp" alt="Yajurvedh logo" class="yv-logo yv-logo-topbar" width="40" height="40" />
-              <span class="yv-wordmark rail-label">YAJURVEDH</span>
-            </a>
-            <button id="rail-toggle-btn" type="button" class="icon-btn focus-ring" aria-label="Toggle navigation rail">
-              ${Icon.render('caretRight', { size: 18 })}
+    <div class="app-shell">
+      <!-- Top App Bar (at >= 768px holds the shared-layout horizontal pill nav bar) -->
+      <header class="topbar">
+        <div class="topbar-inner">
+          <a href="#/" class="topbar-brand focus-ring">
+            <img src="./images/logo.webp" alt="Yajurvedh logo" class="yv-logo yv-logo-topbar" width="40" height="40" />
+            <span class="yv-wordmark">YAJURVEDH</span>
+          </a>
+
+          <!-- Tablet & Desktop Horizontal Pill Group (>= 768px) -->
+          <nav class="top-pill-nav" id="top-pill-nav" aria-label="Primary navigation">
+            <span class="top-pill-indicator" id="top-pill-indicator" aria-hidden="true"></span>
+            ${topPillItems}
+          </nav>
+
+          <div class="topbar-actions">
+            ${renderThemeToggle('topbar-theme-toggle', true)}
+            <button id="search-open-btn" type="button" class="icon-btn focus-ring" aria-label="Open search">
+              ${Icon.render('search', { size: 20 })}
+            </button>
+            <button id="notif-btn" type="button" class="icon-btn focus-ring" aria-label="Notifications">
+              ${Icon.render('bell', { size: 20 })}
+            </button>
+            <button id="menu-open-btn" type="button" class="icon-btn focus-ring" aria-label="Open menu" aria-haspopup="menu" aria-expanded="false">
+              ${Icon.render('menu', { size: 20 })}
             </button>
           </div>
-          <nav class="side-rail-nav" aria-label="Primary navigation">
-            ${railItems}
-          </nav>
-        </div>
-        <div class="rail-footer rail-label">
-          <a href="#/about" class="focus-ring" style="display:inline-flex;align-items:center;gap:8px;color:var(--muted);">
-            ${Icon.render('compass', { size: 16 })}
-            <span>About &amp; credits</span>
-          </a>
-          <div style="margin-top:6px;opacity:0.75;">Yajurvedh PWA · v2.4.0</div>
-        </div>
-      </aside>
 
-      <div class="shell-main-col">
-        <!-- Top App Bar -->
-        <header class="topbar">
-          <div class="topbar-inner">
-            <a href="#/" class="topbar-brand focus-ring">
-              <img src="./images/logo.webp" alt="Yajurvedh logo" class="yv-logo yv-logo-topbar" width="40" height="40" />
-              <span class="yv-wordmark">YAJURVEDH</span>
-            </a>
-
-            <!-- Tablet Segmented Pill Bar (744–1023px) -->
-            <nav class="tablet-nav-pill-bar" id="tablet-nav" aria-label="Primary navigation">
-              <span class="tablet-nav-pill-indicator" id="tablet-nav-indicator" aria-hidden="true"></span>
-              ${tabletItems}
-            </nav>
-
-            <div class="topbar-actions">
-              ${renderThemeToggle('topbar-theme-toggle', true)}
-              <button id="search-open-btn" type="button" class="icon-btn focus-ring" aria-label="Open search">
-                ${Icon.render('search', { size: 20 })}
-              </button>
-              <button id="notif-btn" type="button" class="icon-btn focus-ring" aria-label="Notifications">
-                ${Icon.render('bell', { size: 20 })}
-              </button>
-              <button id="menu-open-btn" type="button" class="icon-btn focus-ring" aria-label="Open menu" aria-haspopup="menu" aria-expanded="false">
-                ${Icon.render('menu', { size: 20 })}
-              </button>
+          <!-- Expandable Search Overlay (280ms ease-out morph) -->
+          <div id="topbar-search" class="topbar-search" aria-hidden="true">
+            <div class="topbar-search-input-wrap">
+              <span class="field-input-icon" style="color:var(--gold-icon);">${Icon.render('search', { size: 20, active: true })}</span>
+              <input
+                id="global-search-input"
+                type="search"
+                class="topbar-search-input"
+                placeholder="Search programs, Why Yajurvedh, or Yaju AI…"
+                autocomplete="off"
+                aria-label="Search Yajurvedh"
+              />
             </div>
-
-            <!-- Expandable Search Overlay (280ms ease-out morph) -->
-            <div id="topbar-search" class="topbar-search" aria-hidden="true">
-              <div class="topbar-search-input-wrap">
-                <span class="field-input-icon" style="color:var(--gold-icon);">${Icon.render('search', { size: 20, active: true })}</span>
-                <input
-                  id="global-search-input"
-                  type="search"
-                  class="topbar-search-input"
-                  placeholder="Search programs, Why Yajurvedh, or Yaju AI…"
-                  autocomplete="off"
-                  aria-label="Search Yajurvedh"
-                />
-              </div>
-              <button id="search-close-btn" type="button" class="icon-btn focus-ring" aria-label="Close search">
-                ${Icon.render('close', { size: 20 })}
-              </button>
-              <div id="search-results" class="search-results" hidden role="listbox" aria-label="Search results"></div>
-            </div>
+            <button id="search-close-btn" type="button" class="icon-btn focus-ring" aria-label="Close search">
+              ${Icon.render('close', { size: 20 })}
+            </button>
+            <div id="search-results" class="search-results" hidden role="listbox" aria-label="Search results"></div>
           </div>
-        </header>
+        </div>
+      </header>
 
-        <main id="main-content" class="page-main" tabindex="-1"></main>
-      </div>
+      <main id="main-content" class="page-main" tabindex="-1"></main>
 
-      <!-- Mobile Bottom Navigation (always shows text labels) -->
+      <!-- Mobile Bottom Navigation (< 768px, 68px + safe-area, single gold pill 40px tall) -->
       <nav class="bottom-nav" aria-label="Primary navigation">
         <div class="bottom-nav-inner" id="bottom-nav">
           <span class="nav-pill-indicator" id="bottom-nav-indicator" aria-hidden="true"></span>
@@ -145,8 +126,49 @@ export function renderAppShell(appRoot, activeRoute) {
   return appRoot.querySelector('#main-content');
 }
 
-export function updateShellActiveNav(activeRoute) {
+function measureAndMovePills(activeRoute, { immediate = false } = {}) {
   const index = Math.max(0, NAV_ITEMS.findIndex((item) => item.route === activeRoute));
+
+  // Mobile bottom nav pill: height 40px, width fits content (icon + label) + 12px horizontal padding each side
+  const bottomNav = document.getElementById('bottom-nav');
+  const bottomInd = document.getElementById('bottom-nav-indicator');
+  if (bottomNav && bottomInd) {
+    const items = bottomNav.querySelectorAll('.bottom-nav-item');
+    const activeItem = items[index];
+    const content = activeItem?.querySelector('.bottom-nav-content');
+    if (activeItem && content && bottomNav.offsetWidth > 0) {
+      const navRect = bottomNav.getBoundingClientRect();
+      const contentRect = content.getBoundingClientRect();
+      const padX = 12;
+      const pillW = Math.round(contentRect.width + padX * 2);
+      const pillX = Math.round(contentRect.left - navRect.left - padX);
+      animateNavPill(
+        bottomInd,
+        pillX,
+        immediate ? null : activeItem.querySelector('.nav-icon-wrap'),
+        { widthPx: pillW, immediate }
+      );
+    }
+  }
+
+  // Desktop & tablet top pill: height 36px, width matches tab label box
+  const topNav = document.getElementById('top-pill-nav');
+  const topInd = document.getElementById('top-pill-indicator');
+  if (topNav && topInd) {
+    const items = topNav.querySelectorAll('.top-pill-item');
+    const activeItem = items[index];
+    if (activeItem && topNav.offsetWidth > 0) {
+      const navRect = topNav.getBoundingClientRect();
+      const itemRect = activeItem.getBoundingClientRect();
+      const pillW = Math.round(itemRect.width);
+      const pillX = Math.round(itemRect.left - navRect.left);
+      animateNavPill(topInd, pillX, null, { widthPx: pillW, immediate });
+    }
+  }
+}
+
+export function updateShellActiveNav(activeRoute, { immediate = false } = {}) {
+  const shouldSnap = immediate || !hasMountedNav;
 
   document.querySelectorAll('[data-nav-route]').forEach((el) => {
     const isMatch = el.getAttribute('data-nav-route') === activeRoute;
@@ -159,30 +181,43 @@ export function updateShellActiveNav(activeRoute) {
     }
   });
 
-  const bottomNav = document.getElementById('bottom-nav');
-  const bottomInd = document.getElementById('bottom-nav-indicator');
-  if (bottomNav && bottomInd) {
-    const items = bottomNav.querySelectorAll('.bottom-nav-item');
-    const activeItem = items[index];
-    if (activeItem) {
-      animateNavPill(bottomInd, index * (bottomNav.clientWidth / 4), activeItem.querySelector('.nav-icon-wrap'));
-    }
-  }
-
-  const tabletNav = document.getElementById('tablet-nav');
-  const tabletInd = document.getElementById('tablet-nav-indicator');
-  if (tabletNav && tabletInd) {
-    const items = tabletNav.querySelectorAll('.tablet-nav-item');
-    const activeItem = items[index];
-    if (activeItem && activeItem.offsetWidth > 0) {
-      tabletInd.style.width = `${activeItem.offsetWidth}px`;
-      animateNavPill(tabletInd, activeItem.offsetLeft, null);
-    }
-  }
+  measureAndMovePills(activeRoute, { immediate: shouldSnap });
+  hasMountedNav = true;
 }
 
-function bindShellInteractions(appRoot) {
+function bindNavKeyboardAndPress(navContainer) {
+  if (!navContainer) return;
+  const links = () => Array.from(navContainer.querySelectorAll('a[data-nav-route]'));
+
+  navContainer.addEventListener('keydown', (e) => {
+    const list = links();
+    const idx = list.indexOf(document.activeElement);
+    if (idx === -1) return;
+    if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      list[(idx + 1) % list.length].focus();
+    } else if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      list[(idx - 1 + list.length) % list.length].focus();
+    }
+  });
+
+  links().forEach((link) => {
+    link.addEventListener('click', () => {
+      const current = window.location.hash.replace(/^#/, '').split('?')[0] || '/';
+      const target = link.getAttribute('data-nav-route');
+      if (target === current) {
+        const iconWrap = link.querySelector('.nav-icon-wrap') || link.querySelector('.top-pill-label');
+        animateActiveTabPress(iconWrap);
+      }
+    });
+  });
+}
+
+function bindShellInteractions(appRoot, initialRoute) {
   bindThemeToggle(appRoot.querySelector('#topbar-theme-toggle'));
+  bindNavKeyboardAndPress(appRoot.querySelector('#bottom-nav'));
+  bindNavKeyboardAndPress(appRoot.querySelector('#top-pill-nav'));
 
   const searchOpenBtn = appRoot.querySelector('#search-open-btn');
   const searchCloseBtn = appRoot.querySelector('#search-close-btn');
@@ -247,10 +282,6 @@ function bindShellInteractions(appRoot) {
     if (e.key === 'Escape') closeSearch();
   });
 
-  appRoot.querySelector('#rail-toggle-btn')?.addEventListener('click', () => {
-    appRoot.querySelector('#side-rail')?.classList.toggle('is-collapsed');
-  });
-
   appRoot.querySelector('#notif-btn')?.addEventListener('click', (e) => {
     toggleMenu(e.currentTarget, 'notifications');
   });
@@ -259,11 +290,15 @@ function bindShellInteractions(appRoot) {
     toggleMenu(e.currentTarget, 'menu');
   });
 
-  const syncNavIndicators = () =>
-    updateShellActiveNav(window.location.hash.replace(/^#/, '').split('?')[0] || '/');
-  syncNavIndicators();
-  requestAnimationFrame(syncNavIndicators);
-  window.addEventListener('resize', syncNavIndicators);
+  // Position pill immediately on first load (NO slide animation)
+  requestAnimationFrame(() => updateShellActiveNav(initialRoute, { immediate: true }));
+  // Re-measure cleanly on resize / rotation WITHOUT animating
+  const snapOnResize = () => {
+    const cur = window.location.hash.replace(/^#/, '').split('?')[0] || '/';
+    measureAndMovePills(cur, { immediate: true });
+  };
+  window.addEventListener('resize', snapOnResize);
+  window.addEventListener('orientationchange', snapOnResize);
 }
 
 function toggleMenu(trigger, kind) {

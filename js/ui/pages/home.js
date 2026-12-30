@@ -2,7 +2,7 @@ import { COMPANY, HOME_STATS } from '../../data.js';
 import { isReducedMotion } from '../../settings.js';
 import { Icon } from '../icons.js';
 import { renderUnifiedCard } from '../cards.js';
-import { escapeHtml } from '../media.js';
+import { bindMediaHandlers, escapeHtml } from '../media.js';
 import {
   attachMagneticButtons,
   attachHeroPerspective,
@@ -45,6 +45,8 @@ export function renderHomePage(container) {
     .map((item) =>
       renderUnifiedCard({
         id: item.id,
+        photo: item.photo,
+        alt: item.alt,
         title: item.title,
         tag: item.tag,
         icon: item.icon,
@@ -157,6 +159,7 @@ export function renderHomePage(container) {
   syncHeroLogo();
   window.addEventListener('resize', syncHeroLogo);
 
+  bindMediaHandlers(container);
   staggerEntrance(container.querySelectorAll('.stat-tile'), 40);
 
   const detachMag = attachMagneticButtons(container.querySelectorAll('.magnetic-btn'));
