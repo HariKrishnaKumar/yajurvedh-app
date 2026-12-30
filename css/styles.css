@@ -663,7 +663,8 @@ input:focus-visible {
 .menu-item:hover { background: var(--surface-elevated); color: var(--gold-text); }
 .menu-divider { height: 1px; background: var(--border-color); margin: 6px 8px; }
 
-/* Navigation — Shared-Layout Sliding Gold Pill (#C8A96A) */
+/* Navigation — Dual-Edge Elastic Tab Pill (designbookmark.com/motion/tab-pill tokens:
+ * leading edge 620/40, trailing edge 170/19, gold #C8A96A, dark text #0B0F14) */
 .top-pill-nav { display: none; }
 
 .bottom-nav {

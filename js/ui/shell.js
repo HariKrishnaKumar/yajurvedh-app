@@ -2,12 +2,11 @@ import { Icon } from './icons.js';
 import { searchCatalog } from '../data.js';
 import { escapeHtml } from './media.js';
 import { renderThemeToggle, bindThemeToggle } from './theme-toggle.js';
+import { createTabPill, TAB_PILL_TOKENS } from './tab-pill.js';
 import {
   animateSearchOpen,
   animateSearchClose,
   staggerSearchResults,
-  animateNavPill,
-  animateActiveTabPress,
   openOriginMenu,
   closeOriginMenu,
 } from '../motion/index.js';
@@ -20,10 +19,14 @@ const NAV_ITEMS = [
 ];
 
 let menuState = { open: false, el: null, backdrop: null, trigger: null };
-let hasMountedNav = false;
+let bottomTabPill = null;
+let topTabPill = null;
 
 export function renderAppShell(appRoot, activeRoute) {
-  hasMountedNav = false;
+  bottomTabPill?.destroy();
+  topTabPill?.destroy();
+  bottomTabPill = null;
+  topTabPill = null;
 
   const topPillItems = NAV_ITEMS.map((item) => {
     const active = item.route === activeRoute;
@@ -62,7 +65,7 @@ export function renderAppShell(appRoot, activeRoute) {
 
   appRoot.innerHTML = `
     <div class="app-shell">
-      <!-- Top App Bar (at >= 768px holds the shared-layout horizontal pill nav bar) -->
+      <!-- Top App Bar (holds the horizontal Tab Pill group at >= 768px) -->
       <header class="topbar">
         <div class="topbar-inner">
           <a href="#/" class="topbar-brand focus-ring">
@@ -70,7 +73,6 @@ export function renderAppShell(appRoot, activeRoute) {
             <span class="yv-wordmark">YAJURVEDH</span>
           </a>
 
-          <!-- Tablet & Desktop Horizontal Pill Group (>= 768px) -->
           <nav class="top-pill-nav" id="top-pill-nav" aria-label="Primary navigation">
             <span class="top-pill-indicator" id="top-pill-indicator" aria-hidden="true"></span>
             ${topPillItems}
@@ -89,7 +91,6 @@ export function renderAppShell(appRoot, activeRoute) {
             </button>
           </div>
 
-          <!-- Expandable Search Overlay (280ms ease-out morph) -->
           <div id="topbar-search" class="topbar-search" aria-hidden="true">
             <div class="topbar-search-input-wrap">
               <span class="field-input-icon" style="color:var(--gold-icon);">${Icon.render('search', { size: 20, active: true })}</span>
@@ -112,7 +113,7 @@ export function renderAppShell(appRoot, activeRoute) {
 
       <main id="main-content" class="page-main" tabindex="-1"></main>
 
-      <!-- Mobile Bottom Navigation (< 768px, 68px + safe-area, single gold pill 40px tall) -->
+      <!-- Mobile Bottom Navigation (< 768px) with dual-edge elastic Tab Pill -->
       <nav class="bottom-nav" aria-label="Primary navigation">
         <div class="bottom-nav-inner" id="bottom-nav">
           <span class="nav-pill-indicator" id="bottom-nav-indicator" aria-hidden="true"></span>
@@ -126,98 +127,33 @@ export function renderAppShell(appRoot, activeRoute) {
   return appRoot.querySelector('#main-content');
 }
 
-function measureAndMovePills(activeRoute, { immediate = false } = {}) {
-  const index = Math.max(0, NAV_ITEMS.findIndex((item) => item.route === activeRoute));
-
-  // Mobile bottom nav pill: height 40px, width fits content (icon + label) + 12px horizontal padding each side
-  const bottomNav = document.getElementById('bottom-nav');
-  const bottomInd = document.getElementById('bottom-nav-indicator');
-  if (bottomNav && bottomInd) {
-    const items = bottomNav.querySelectorAll('.bottom-nav-item');
-    const activeItem = items[index];
-    const content = activeItem?.querySelector('.bottom-nav-content');
-    if (activeItem && content && bottomNav.offsetWidth > 0) {
-      const navRect = bottomNav.getBoundingClientRect();
-      const contentRect = content.getBoundingClientRect();
-      const padX = 12;
-      const pillW = Math.round(contentRect.width + padX * 2);
-      const pillX = Math.round(contentRect.left - navRect.left - padX);
-      animateNavPill(
-        bottomInd,
-        pillX,
-        immediate ? null : activeItem.querySelector('.nav-icon-wrap'),
-        { widthPx: pillW, immediate }
-      );
-    }
-  }
-
-  // Desktop & tablet top pill: height 36px, width matches tab label box
-  const topNav = document.getElementById('top-pill-nav');
-  const topInd = document.getElementById('top-pill-indicator');
-  if (topNav && topInd) {
-    const items = topNav.querySelectorAll('.top-pill-item');
-    const activeItem = items[index];
-    if (activeItem && topNav.offsetWidth > 0) {
-      const navRect = topNav.getBoundingClientRect();
-      const itemRect = activeItem.getBoundingClientRect();
-      const pillW = Math.round(itemRect.width);
-      const pillX = Math.round(itemRect.left - navRect.left);
-      animateNavPill(topInd, pillX, null, { widthPx: pillW, immediate });
-    }
-  }
-}
-
 export function updateShellActiveNav(activeRoute, { immediate = false } = {}) {
-  const shouldSnap = immediate || !hasMountedNav;
-
-  document.querySelectorAll('[data-nav-route]').forEach((el) => {
-    const isMatch = el.getAttribute('data-nav-route') === activeRoute;
-    el.classList.toggle('is-active', isMatch);
-    if (isMatch) el.setAttribute('aria-current', 'page');
-    else el.removeAttribute('aria-current');
-    if (el.classList.contains('bottom-nav-item')) {
-      const svg = el.querySelector('svg[data-icon-name]');
-      if (svg) svg.classList.toggle('yv-icon-active', isMatch);
-    }
-  });
-
-  measureAndMovePills(activeRoute, { immediate: shouldSnap });
-  hasMountedNav = true;
-}
-
-function bindNavKeyboardAndPress(navContainer) {
-  if (!navContainer) return;
-  const links = () => Array.from(navContainer.querySelectorAll('a[data-nav-route]'));
-
-  navContainer.addEventListener('keydown', (e) => {
-    const list = links();
-    const idx = list.indexOf(document.activeElement);
-    if (idx === -1) return;
-    if (e.key === 'ArrowRight') {
-      e.preventDefault();
-      list[(idx + 1) % list.length].focus();
-    } else if (e.key === 'ArrowLeft') {
-      e.preventDefault();
-      list[(idx - 1 + list.length) % list.length].focus();
-    }
-  });
-
-  links().forEach((link) => {
-    link.addEventListener('click', () => {
-      const current = window.location.hash.replace(/^#/, '').split('?')[0] || '/';
-      const target = link.getAttribute('data-nav-route');
-      if (target === current) {
-        const iconWrap = link.querySelector('.nav-icon-wrap') || link.querySelector('.top-pill-label');
-        animateActiveTabPress(iconWrap);
-      }
-    });
-  });
+  bottomTabPill?.setActive(activeRoute, { immediate });
+  topTabPill?.setActive(activeRoute, { immediate });
 }
 
 function bindShellInteractions(appRoot, initialRoute) {
   bindThemeToggle(appRoot.querySelector('#topbar-theme-toggle'));
-  bindNavKeyboardAndPress(appRoot.querySelector('#bottom-nav'));
-  bindNavKeyboardAndPress(appRoot.querySelector('#top-pill-nav'));
+
+  // Instantiate shared-layout Tab Pill controllers (mobile bottom + tablet/desktop top)
+  bottomTabPill = createTabPill({
+    navEl: appRoot.querySelector('#bottom-nav'),
+    pillEl: appRoot.querySelector('#bottom-nav-indicator'),
+    measureTarget: (el) => el.querySelector('.bottom-nav-content'),
+    padX: TAB_PILL_TOKENS.padXMobile,
+    getIconEl: (el) => el.querySelector('.nav-icon-wrap'),
+  });
+
+  topTabPill = createTabPill({
+    navEl: appRoot.querySelector('#top-pill-nav'),
+    pillEl: appRoot.querySelector('#top-pill-indicator'),
+    measureTarget: (el) => el,
+    padX: 0,
+    getIconEl: (el) => el.querySelector('.top-pill-label'),
+  });
+
+  // Position immediately on first page load (no slide animation)
+  requestAnimationFrame(() => updateShellActiveNav(initialRoute, { immediate: true }));
 
   const searchOpenBtn = appRoot.querySelector('#search-open-btn');
   const searchCloseBtn = appRoot.querySelector('#search-close-btn');
@@ -289,16 +225,6 @@ function bindShellInteractions(appRoot, initialRoute) {
   appRoot.querySelector('#menu-open-btn')?.addEventListener('click', (e) => {
     toggleMenu(e.currentTarget, 'menu');
   });
-
-  // Position pill immediately on first load (NO slide animation)
-  requestAnimationFrame(() => updateShellActiveNav(initialRoute, { immediate: true }));
-  // Re-measure cleanly on resize / rotation WITHOUT animating
-  const snapOnResize = () => {
-    const cur = window.location.hash.replace(/^#/, '').split('?')[0] || '/';
-    measureAndMovePills(cur, { immediate: true });
-  };
-  window.addEventListener('resize', snapOnResize);
-  window.addEventListener('orientationchange', snapOnResize);
 }
 
 function toggleMenu(trigger, kind) {
