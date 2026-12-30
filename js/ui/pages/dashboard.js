@@ -142,7 +142,7 @@ export function renderDashboardPage(container) {
                 const count = (BASE_PROGRAM_COUNTS[p.id] || 0) + (applied.has(p.id) ? 1 : 0);
                 return renderUnifiedCard({
                   id: p.id,
-                  image: p.image,
+                  imageId: p.imageId,
                   title: p.title,
                   tag: p.tag,
                   icon: p.icon,
@@ -171,11 +171,9 @@ export function renderDashboardPage(container) {
               .map((s) =>
                 renderUnifiedCard({
                   id: s.id,
-                  image: s.image,
                   title: s.title,
                   tag: s.tag,
                   icon: s.icon,
-                  alt: s.alt,
                   bullets: s.bullets,
                   kind: 'service',
                   actionHtml: renderActionBtn(s.id, s.title, svcAction),
@@ -198,11 +196,9 @@ export function renderDashboardPage(container) {
               .map((a) =>
                 renderUnifiedCard({
                   id: a.id,
-                  image: a.image,
                   title: a.title,
                   tag: a.tag,
                   icon: a.icon,
-                  alt: a.alt,
                   summary: a.summary,
                   kind: 'yaju-ai',
                   actionHtml: renderActionBtn(a.id, a.title, 'request'),

@@ -9,8 +9,8 @@
  */
 export function renderMediaPicture({ id, title, alt, eager = false }) {
   const initial = (title || 'Y').trim().charAt(0).toUpperCase();
-  const mobileSrc = `/images/cards/${id}-800.webp`;
-  const tabletSrc = `/images/cards/${id}-1200.webp`;
+  const mobileSrc = `./images/cards/${id}-800.webp`;
+  const tabletSrc = `./images/cards/${id}-1200.webp`;
 
   return `
     <div class="media-blur-placeholder" aria-hidden="true"></div>

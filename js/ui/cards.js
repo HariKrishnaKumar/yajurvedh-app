@@ -1,14 +1,13 @@
-import { assetUrl } from '../data.js';
 import { Icon } from './icons.js';
-import { escapeHtml, escapeAttr } from './media.js';
+import { renderMediaPicture, escapeHtml } from './media.js';
 
 /**
  * Shared Card Component used across Home, Services, and all 4 role dashboards.
- * Uses real site images via assetUrl() (forward slashes + encodeURI) with fallback initial if missing.
+ * Only the `actionHtml` slot changes per role.
  */
 export function renderUnifiedCard({
   id,
-  image = null,
+  imageId = null,
   title,
   tag = 'Program',
   icon = 'sparkles',
@@ -21,25 +20,13 @@ export function renderUnifiedCard({
   tilt = true,
   kind = 'card',
 }) {
-  const initial = (title || 'Y').replace(/^Yaju\s*[–-]\s*/i, '').trim().charAt(0).toUpperCase();
-  const src = image ? assetUrl(image) : '';
+  const hasPhoto = Boolean(imageId);
+  const initial = (title || 'Y').replace(/^Yaju-/i, '').trim().charAt(0).toUpperCase();
 
-  const headerVisual = src
+  const headerVisual = hasPhoto
     ? `
       <div class="media-frame">
-        <div class="media-blur-placeholder" aria-hidden="true"></div>
-        <img
-          src="${escapeAttr(src)}"
-          alt="${escapeAttr(alt || title)}"
-          width="800"
-          height="500"
-          loading="${eager ? 'eager' : 'lazy'}"
-          decoding="${eager ? 'sync' : 'async'}"
-          class="media-img"
-        />
-        <div class="media-fallback" hidden aria-hidden="true">
-          <span class="media-fallback-initial">${escapeHtml(initial)}</span>
-        </div>
+        ${renderMediaPicture({ id: imageId, title, alt: alt || title, eager })}
         <div class="card-skeleton skeleton skeleton-overlay" hidden aria-hidden="true"></div>
         <span class="media-pill">${escapeHtml(tag)}</span>
         <h3 class="media-overlay-title">${escapeHtml(title)}</h3>

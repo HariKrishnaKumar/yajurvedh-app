@@ -9,7 +9,7 @@ export function renderServicesPage(container) {
     .map((prg, idx) =>
       renderUnifiedCard({
         id: prg.id,
-        image: prg.image,
+        imageId: prg.imageId,
         title: prg.title,
         tag: prg.tag,
         icon: prg.icon,
@@ -26,11 +26,9 @@ export function renderServicesPage(container) {
     .map((sol) =>
       renderUnifiedCard({
         id: sol.id,
-        image: sol.image,
         title: sol.title,
         tag: sol.tag,
         icon: sol.icon,
-        alt: sol.alt,
         summary: sol.summary,
         kind: 'yaju-ai',
         actionHtml: `<a href="#/dashboard" class="focus-ring" style="display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--gold-text);"><span>Request</span>${Icon.render('arrowRight', { size: 16, active: true })}</a>`,
@@ -40,10 +38,10 @@ export function renderServicesPage(container) {
 
   container.innerHTML = `
     <section style="display:flex;flex-direction:column;gap:12px;">
-      <span class="badge-outline-gold" style="align-self:flex-start;">Programs Offered · AI Enables Enterprise Solutions</span>
+      <span class="badge-outline-gold" style="align-self:flex-start;">Programs Offered · AI Enterprise Solutions</span>
       <h1 class="font-display blur-fade-text" style="font-size:clamp(24px,3.6vw,32px);font-weight:700;">Services &amp; Programs</h1>
       <p style="font-size:14px;color:var(--muted);max-width:680px;">
-        Explore all 8 Programs Offered and the 8-solution Yaju AI series built by Yajurvedh.
+        Explore all 8 Programs Offered and the 8-solution Yaju AI Enterprise Series built by Yajurvedh.
       </p>
       <div class="pill-row" role="group" aria-label="Card state preview">
         <button type="button" class="state-pill is-active focus-ring" data-card-state="default">Default</button>
@@ -52,6 +50,7 @@ export function renderServicesPage(container) {
       </div>
     </section>
 
+    <!-- Programs Offered (8 cards) -->
     <section aria-label="Programs Offered" style="display:flex;flex-direction:column;gap:16px;">
       <div class="section-head">
         <h2 class="section-title">Programs Offered</h2>
@@ -62,11 +61,12 @@ export function renderServicesPage(container) {
       </div>
     </section>
 
-    <section aria-label="AI Enables Enterprise Solutions" style="display:flex;flex-direction:column;gap:16px;">
+    <!-- AI Enterprise Solutions — Yaju series (8 cards) -->
+    <section aria-label="AI Enterprise Solutions" style="display:flex;flex-direction:column;gap:16px;">
       <div class="section-head">
         <div>
-          <h2 class="section-title">AI Enables Enterprise Solutions</h2>
-          <p style="font-size:14px;color:var(--muted);margin-top:2px;">Data, knowledge, Microsoft Fabric, and AI compliance platforms (Yaju series).</p>
+          <h2 class="section-title">AI Enterprise Solutions (Yaju series)</h2>
+          <p style="font-size:14px;color:var(--muted);margin-top:2px;">Data, knowledge, Microsoft Fabric, and AI compliance platforms.</p>
         </div>
         <span class="badge-gold tabular-nums">${COMPANY.aiSolutions.length} solutions</span>
       </div>
@@ -77,7 +77,7 @@ export function renderServicesPage(container) {
   `;
 
   bindMediaHandlers(container);
-  staggerEntrance(container.querySelectorAll('.media-card'), 35);
+  staggerEntrance(container.querySelectorAll('.media-card'), 40);
   const detachTilt = attachVelocityTilt(container.querySelectorAll('.tilt-card'));
 
   const pills = container.querySelectorAll('[data-card-state]');

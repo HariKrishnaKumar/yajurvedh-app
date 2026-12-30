@@ -13,7 +13,7 @@ function renderBrandSplitPanel() {
         <span class="yv-wordmark">${escapeHtml(COMPANY.name.toUpperCase())}</span>
       </div>
       <div style="display:flex;flex-direction:column;align-items:center;text-align:center;gap:20px;position:relative;z-index:2;">
-        <img src="./images/logo-large.webp" alt="Yajurvedh logo" class="yv-logo yv-logo-auth-tablet" width="120" height="120" />
+        <img src="./images/logo-large.png" alt="Yajurvedh logo" class="yv-logo yv-logo-auth-tablet" width="120" height="120" />
         <h2 class="font-display blur-fade-text" style="font-size:clamp(26px,3vw,36px);line-height:1.15;font-weight:700;max-width:380px;">
           ${escapeHtml(COMPANY.heroHeadline)}
         </h2>
