@@ -663,8 +663,7 @@ input:focus-visible {
 .menu-item:hover { background: var(--surface-elevated); color: var(--gold-text); }
 .menu-divider { height: 1px; background: var(--border-color); margin: 6px 8px; }
 
-/* Navigation — Dual-Edge Elastic Tab Pill (designbookmark.com/motion/tab-pill tokens:
- * leading edge 620/40, trailing edge 170/19, gold #C8A96A, dark text #0B0F14) */
+/* Navigation — Symmetric Dual-Spring Tab Pill (translateX + width, stiffness 380, damping 32, transform-origin: center) */
 .top-pill-nav { display: none; }
 
 .bottom-nav {
@@ -696,6 +695,7 @@ input:focus-visible {
   margin-top: -20px;
   border-radius: 999px;
   background: var(--gold);
+  transform-origin: center;
   pointer-events: none;
   z-index: 0;
   will-change: transform, width;
@@ -770,6 +770,7 @@ input:focus-visible {
     height: 36px;
     border-radius: 999px;
     background: var(--gold);
+    transform-origin: center;
     pointer-events: none;
     z-index: 0;
     will-change: transform, width;
