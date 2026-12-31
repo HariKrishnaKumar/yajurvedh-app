@@ -1,8 +1,15 @@
 import { getSettings, updateSettings, getColorMode } from '../../settings.js';
 import { getUser, getInitials, clearUser } from '../../auth.js';
+import {
+  getNotifications,
+  getUnreadCount,
+  markNotificationRead,
+  markAllNotificationsRead,
+} from '../../notifications-store.js';
 import { Icon, ICON_PACKS, refreshAllIcons } from '../icons.js';
 import { FONT_FAMILIES, applyFontFamily, getFontStack } from '../fonts.js';
 import { renderThemeToggle, bindThemeToggle } from '../theme-toggle.js';
+import { canShowInstallButton, triggerInstallPrompt } from '../install-prompt.js';
 import { escapeHtml } from '../media.js';
 import { showToast } from '../toast.js';
 import { navigate } from '../../router.js';
@@ -110,6 +117,46 @@ export function renderProfilePage(container) {
             </div>
             <span style="color:var(--muted);display:inline-flex;">${Icon.render('caretRight', { size: 18 })}</span>
           </a>`
+          )
+          .join('')}
+        <button type="button" id="profile-install-btn" class="list-row focus-ring" data-install-app ${canShowInstallButton() ? '' : 'hidden'}>
+          <div class="list-row-left">
+            <span style="color:var(--gold-icon);display:inline-flex;">${Icon.render('download', { size: 20, active: true })}</span>
+            <span style="font-size:15px;font-weight:600;color:var(--text);">Install app</span>
+          </div>
+          <span class="badge-outline-gold">Add to device</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- 2b. Notifications (moved from top bar into Profile) -->
+    <section id="profile-notifications-section" aria-label="Notifications" style="display:flex;flex-direction:column;gap:10px;">
+      <div class="section-head">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <h2 class="section-title" style="font-size:18px;">Notifications</h2>
+          <span id="profile-notif-unread-pill" class="badge-gold tabular-nums" ${getUnreadCount() > 0 ? '' : 'hidden'}>${getUnreadCount()} unread</span>
+        </div>
+        <button type="button" id="notif-mark-all-btn" class="btn-ghost btn-sm focus-ring" ${getUnreadCount() > 0 ? '' : 'hidden'}>Mark all read</button>
+      </div>
+      <div class="yv-card list-group" id="profile-notif-list">
+        ${getNotifications()
+          .map(
+            (n) => `
+          <button
+            type="button"
+            class="list-row notif-row focus-ring ${n.read ? '' : 'is-unread'}"
+            data-notif-id="${escapeHtml(n.id)}"
+            aria-label="${escapeHtml(n.title)}${n.read ? '' : ' (unread)'}"
+          >
+            <div class="notif-row-main">
+              <span class="notif-unread-dot" ${n.read ? 'hidden' : ''} aria-hidden="true"></span>
+              <div style="display:flex;flex-direction:column;gap:2px;min-width:0;">
+                <span class="notif-title">${escapeHtml(n.title)}</span>
+                <span class="notif-body">${escapeHtml(n.body)}</span>
+              </div>
+            </div>
+            <span class="notif-time">${escapeHtml(n.time)}</span>
+          </button>`
           )
           .join('')}
       </div>
@@ -274,6 +321,46 @@ export function renderProfilePage(container) {
       <p style="font-size:12px;color:var(--muted);text-align:center;">Yajurvedh PWA · v2.4.0</p>
     </section>
   `;
+
+  // Bind Install app button inside Profile
+  const profileInstallBtn = container.querySelector('#profile-install-btn');
+  profileInstallBtn?.addEventListener('click', () => triggerInstallPrompt(profileInstallBtn));
+
+  // Bind Notifications list (marks unread items read & updates nav count badge live)
+  const syncNotifHeader = () => {
+    const unread = getUnreadCount();
+    const pill = container.querySelector('#profile-notif-unread-pill');
+    const markAllBtn = container.querySelector('#notif-mark-all-btn');
+    if (pill) {
+      pill.textContent = `${unread} unread`;
+      pill.hidden = unread <= 0;
+    }
+    if (markAllBtn) {
+      markAllBtn.hidden = unread <= 0;
+    }
+  };
+
+  container.querySelectorAll('[data-notif-id]').forEach((row) => {
+    row.addEventListener('click', () => {
+      const id = row.getAttribute('data-notif-id');
+      markNotificationRead(id);
+      row.classList.remove('is-unread');
+      const dot = row.querySelector('.notif-unread-dot');
+      if (dot) dot.hidden = true;
+      syncNotifHeader();
+    });
+  });
+
+  container.querySelector('#notif-mark-all-btn')?.addEventListener('click', () => {
+    markAllNotificationsRead();
+    container.querySelectorAll('[data-notif-id]').forEach((row) => {
+      row.classList.remove('is-unread');
+      const dot = row.querySelector('.notif-unread-dot');
+      if (dot) dot.hidden = true;
+    });
+    syncNotifHeader();
+    showToast('All notifications marked read');
+  });
 
   // Bind Light/Dark toggle in Profile Appearance
   const profileThemeBtn = container.querySelector('#profile-theme-toggle');

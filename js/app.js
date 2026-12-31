@@ -4,6 +4,7 @@ import { applyFontFamily } from './ui/fonts.js';
 import { registerRoute, startRouter, setActiveCleanup, renderCurrentRoute } from './router.js';
 import { renderAppShell, updateShellActiveNav, dismissMenu } from './ui/shell.js';
 import { initInstallPrompt } from './ui/install-prompt.js';
+import { initSafeArea } from './ui/safe-area.js';
 import { animatePageEnter } from './motion/index.js';
 import { renderHomePage } from './ui/pages/home.js';
 import { renderServicesPage } from './ui/pages/services.js';
@@ -44,9 +45,10 @@ function mountAuth(renderer) {
   return cleanup;
 }
 
-// 1. Apply persisted appearance, light/dark polarity, and PWA install listener immediately
+// 1. Apply persisted appearance, safe-area fallbacks, light/dark polarity, and PWA install listener
 applySettingsToDom();
 applyFontFamily(getSettings().fontFamily);
+initSafeArea();
 initInstallPrompt();
 
 // 2. Register routes (Profile Appearance page is dynamically code-split)

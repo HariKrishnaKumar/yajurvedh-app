@@ -16,11 +16,12 @@ import { showToast } from './toast.js';
 
 const PREVIEW_IFRAME_URL = './?preview=1';
 
-function buildIframeSrc() {
+function buildIframeSrc(device) {
   const hash = window.location.hash && !window.location.hash.startsWith('#/?')
     ? window.location.hash
     : '#/';
-  return `${PREVIEW_IFRAME_URL}${hash}`;
+  const safeTop = typeof device?.safeTop === 'number' ? device.safeTop : (device?.kind === 'tablet' ? 24 : 34);
+  return `${PREVIEW_IFRAME_URL}&safeTop=${safeTop}${hash}`;
 }
 
 export function mountDevicePreview(appRoot) {
@@ -127,7 +128,7 @@ export function mountDevicePreview(appRoot) {
 
       const iframe = document.createElement('iframe');
       iframe.className = 'preview-iframe';
-      iframe.src = buildIframeSrc();
+      iframe.src = buildIframeSrc(device);
       iframe.title = `${device.name} preview`;
       iframe.setAttribute('loading', 'eager');
 
@@ -199,6 +200,12 @@ export function mountDevicePreview(appRoot) {
       slot.iframe.style.width = `${device.width}px`;
       slot.iframe.style.height = `${device.height}px`;
       slot.iframe.title = `${device.name} preview (${device.width}×${device.height})`;
+      const safeTop = typeof device.safeTop === 'number' ? device.safeTop : (device.kind === 'tablet' ? 24 : 34);
+      try {
+        slot.iframe.contentWindow?.postMessage({ type: 'yv:safeTop', safeTop }, '*');
+      } catch {
+        // ignore cross-timing errors before iframe loads
+      }
 
       slot.captionName.textContent = device.name;
       slot.captionMeta.textContent = `${device.width}×${device.height} · ${device.cutoutLabel}`;

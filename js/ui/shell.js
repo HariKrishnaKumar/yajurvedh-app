@@ -1,23 +1,20 @@
 import { Icon } from './icons.js';
 import { getUser } from '../auth.js';
 import { searchCatalog } from '../data.js';
+import { getUnreadCount, onNotificationsChange } from '../notifications-store.js';
 import { escapeHtml } from './media.js';
-import { renderThemeToggle, bindThemeToggle } from './theme-toggle.js';
-import { canShowInstallButton, syncInstallButtons, triggerInstallPrompt } from './install-prompt.js';
 import { createTabPill, TAB_PILL_TOKENS } from './tab-pill.js';
 import {
   animateSearchOpen,
   animateSearchClose,
   staggerSearchResults,
-  openOriginMenu,
-  closeOriginMenu,
 } from '../motion/index.js';
 
 const ALL_NAV_ITEMS = [
   { route: '/', label: 'Home', icon: 'home' },
   { route: '/services', label: 'Services', icon: 'services' },
   { route: '/dashboard', label: 'Dashboard', icon: 'dashboard', adminOnly: true },
-  { route: '/profile', label: 'Profile', icon: 'profile' },
+  { route: '/profile', label: 'Profile', icon: 'profile', badge: true },
 ];
 
 function getVisibleNavItems() {
@@ -25,20 +22,36 @@ function getVisibleNavItems() {
   return ALL_NAV_ITEMS.filter((item) => !item.adminOnly || isAdmin);
 }
 
-let menuState = { open: false, el: null, backdrop: null, trigger: null };
 let bottomTabPill = null;
 let topTabPill = null;
+let unsubNotif = null;
+
+function syncProfileUnreadBadges(root = document) {
+  const count = getUnreadCount();
+  root.querySelectorAll('[data-profile-unread-badge]').forEach((badge) => {
+    badge.textContent = count > 9 ? '9+' : String(count);
+    badge.hidden = count <= 0;
+    badge.setAttribute('aria-label', `${count} unread notification${count === 1 ? '' : 's'}`);
+  });
+}
 
 export function renderAppShell(appRoot, activeRoute) {
   bottomTabPill?.destroy();
   topTabPill?.destroy();
+  unsubNotif?.();
   bottomTabPill = null;
   topTabPill = null;
+  unsubNotif = null;
 
   const navItems = getVisibleNavItems();
+  const unread = getUnreadCount();
+  const badgeText = unread > 9 ? '9+' : String(unread);
 
   const topPillItems = navItems.map((item) => {
     const active = item.route === activeRoute;
+    const badgeHtml = item.badge
+      ? `<span class="nav-unread-badge nav-unread-badge-top tabular-nums" data-profile-unread-badge ${unread > 0 ? '' : 'hidden'} aria-label="${unread} unread notifications">${badgeText}</span>`
+      : '';
     return `
       <a
         href="#${item.route}"
@@ -47,13 +60,16 @@ export function renderAppShell(appRoot, activeRoute) {
         aria-label="${item.label}"
         ${active ? 'aria-current="page"' : ''}
       >
-        <span class="top-pill-label">${item.label}</span>
+        <span class="top-pill-label">${item.label}${badgeHtml}</span>
       </a>
     `;
   }).join('');
 
   const bottomItems = navItems.map((item) => {
     const active = item.route === activeRoute;
+    const badgeHtml = item.badge
+      ? `<span class="nav-unread-badge tabular-nums" data-profile-unread-badge ${unread > 0 ? '' : 'hidden'} aria-label="${unread} unread notifications">${badgeText}</span>`
+      : '';
     return `
       <a
         href="#${item.route}"
@@ -65,6 +81,7 @@ export function renderAppShell(appRoot, activeRoute) {
         <span class="bottom-nav-content">
           <span class="nav-icon-wrap">
             ${Icon.render(item.icon, { size: 22, active })}
+            ${badgeHtml}
           </span>
           <span class="bottom-nav-label">${item.label}</span>
         </span>
@@ -74,7 +91,7 @@ export function renderAppShell(appRoot, activeRoute) {
 
   appRoot.innerHTML = `
     <div class="app-shell">
-      <!-- Top App Bar (holds the horizontal Tab Pill group at >= 768px) -->
+      <!-- Top App Bar: logo + wordmark left, search icon ONLY right, full safe-area clearance -->
       <header class="topbar">
         <div class="topbar-inner">
           <a href="#/" class="topbar-brand focus-ring">
@@ -88,26 +105,8 @@ export function renderAppShell(appRoot, activeRoute) {
           </nav>
 
           <div class="topbar-actions">
-            <button
-              id="topbar-install-btn"
-              type="button"
-              class="btn-install-topbar focus-ring"
-              data-install-app
-              aria-label="Install app"
-              ${canShowInstallButton() ? '' : 'hidden'}
-            >
-              ${Icon.render('download', { size: 17 })}
-              <span class="install-btn-label">Install</span>
-            </button>
-            ${renderThemeToggle('topbar-theme-toggle', true)}
             <button id="search-open-btn" type="button" class="icon-btn focus-ring" aria-label="Open search">
               ${Icon.render('search', { size: 20 })}
-            </button>
-            <button id="notif-btn" type="button" class="icon-btn focus-ring" aria-label="Notifications">
-              ${Icon.render('bell', { size: 20 })}
-            </button>
-            <button id="menu-open-btn" type="button" class="icon-btn focus-ring" aria-label="Open menu" aria-haspopup="menu" aria-expanded="false">
-              ${Icon.render('menu', { size: 20 })}
             </button>
           </div>
 
@@ -133,7 +132,7 @@ export function renderAppShell(appRoot, activeRoute) {
 
       <main id="main-content" class="page-main" tabindex="-1"></main>
 
-      <!-- Mobile Bottom Navigation (< 768px) with dual-edge elastic Tab Pill -->
+      <!-- Mobile Bottom Navigation (< 768px) with sliding Tab Pill and Profile unread badge -->
       <nav class="bottom-nav" aria-label="Primary navigation">
         <div class="bottom-nav-inner" id="bottom-nav" style="grid-template-columns:repeat(${navItems.length},1fr);">
           <span class="nav-pill-indicator" id="bottom-nav-indicator" aria-hidden="true"></span>
@@ -153,12 +152,8 @@ export function updateShellActiveNav(activeRoute, { immediate = false } = {}) {
 }
 
 function bindShellInteractions(appRoot, initialRoute) {
-  bindThemeToggle(appRoot.querySelector('#topbar-theme-toggle'));
-  const topInstallBtn = appRoot.querySelector('#topbar-install-btn');
-  topInstallBtn?.addEventListener('click', () => triggerInstallPrompt(topInstallBtn));
-  syncInstallButtons(appRoot);
+  unsubNotif = onNotificationsChange(() => syncProfileUnreadBadges(appRoot));
 
-  // Instantiate shared-layout Tab Pill controllers (mobile bottom + tablet/desktop top)
   bottomTabPill = createTabPill({
     navEl: appRoot.querySelector('#bottom-nav'),
     pillEl: appRoot.querySelector('#bottom-nav-indicator'),
@@ -175,7 +170,6 @@ function bindShellInteractions(appRoot, initialRoute) {
     getIconEl: (el) => el.querySelector('.top-pill-label'),
   });
 
-  // Position immediately on first page load (no slide animation)
   requestAnimationFrame(() => updateShellActiveNav(initialRoute, { immediate: true }));
 
   const searchOpenBtn = appRoot.querySelector('#search-open-btn');
@@ -240,111 +234,7 @@ function bindShellInteractions(appRoot, initialRoute) {
   searchInput?.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') closeSearch();
   });
-
-  appRoot.querySelector('#notif-btn')?.addEventListener('click', (e) => {
-    toggleMenu(e.currentTarget, 'notifications');
-  });
-
-  appRoot.querySelector('#menu-open-btn')?.addEventListener('click', (e) => {
-    toggleMenu(e.currentTarget, 'menu');
-  });
 }
 
-function toggleMenu(trigger, kind) {
-  if (menuState.open && menuState.trigger === trigger) {
-    dismissMenu();
-    return;
-  }
-  dismissMenu(true);
-
-  const backdrop = document.createElement('div');
-  backdrop.className = 'origin-menu-backdrop';
-
-  const menu = document.createElement('div');
-  menu.className = 'origin-menu is-open';
-  menu.setAttribute('role', 'menu');
-
-  if (kind === 'notifications') {
-    menu.innerHTML = `
-      <div style="padding:10px 14px 6px;font-size:12px;font-weight:600;color:var(--gold-text);text-transform:uppercase;letter-spacing:0.08em;">Highlights</div>
-      <button type="button" class="menu-item focus-ring" data-nav="#/services">
-        ${Icon.render('graduation', { size: 18, active: true })}
-        <div>
-          <div style="font-size:13px;font-weight:500;">8 Programs Offered live</div>
-          <div style="font-size:11px;color:var(--muted);">Boot Camp · AI &amp; Digital Literacy</div>
-        </div>
-      </button>
-      <button type="button" class="menu-item focus-ring" data-nav="#/services">
-        ${Icon.render('cpu', { size: 18 })}
-        <div>
-          <div style="font-size:13px;font-weight:500;">Yaju AI Enterprise Series</div>
-          <div style="font-size:11px;color:var(--muted);">Yaju-San to Yaju-Kiev</div>
-        </div>
-      </button>
-    `;
-  } else {
-    const isAdmin = (getUser().role || '') === 'Admin';
-    menu.innerHTML = `
-      <button type="button" class="menu-item focus-ring" data-nav="#/">${Icon.render('home', { size: 18 })}<span>Home</span></button>
-      <button type="button" class="menu-item focus-ring" data-nav="#/services">${Icon.render('services', { size: 18 })}<span>Services &amp; Programs</span></button>
-      ${isAdmin ? `<button type="button" class="menu-item focus-ring" data-nav="#/dashboard">${Icon.render('dashboard', { size: 18 })}<span>Dashboard</span></button>` : ''}
-      <button type="button" class="menu-item focus-ring" data-nav="#/profile">${Icon.render('profile', { size: 18 })}<span>Profile &amp; Appearance</span></button>
-      <div class="menu-divider"></div>
-      <button type="button" class="menu-item focus-ring" data-nav="#/sign-up">${Icon.render('user', { size: 18 })}<span>Create account</span></button>
-      <button type="button" class="menu-item focus-ring" data-nav="#/sign-in">${Icon.render('lock', { size: 18 })}<span>Sign in</span></button>
-      <button type="button" class="menu-item focus-ring" data-nav="#/about">${Icon.render('compass', { size: 18 })}<span>About &amp; credits</span></button>
-      ${canShowInstallButton() ? `<div class="menu-divider"></div><button type="button" class="menu-item focus-ring" id="menu-install-btn" data-install-app>${Icon.render('download', { size: 18, active: true })}<span>Install app</span></button>` : ''}
-    `;
-  }
-
-  const rect = trigger.getBoundingClientRect();
-  menu.style.top = `${Math.round(rect.bottom + 8)}px`;
-  menu.style.right = `${Math.max(12, Math.round(window.innerWidth - rect.right))}px`;
-
-  document.body.appendChild(backdrop);
-  document.body.appendChild(menu);
-
-  trigger.setAttribute('aria-expanded', 'true');
-  openOriginMenu(menu, rect);
-
-  const onKey = (e) => {
-    if (e.key === 'Escape') dismissMenu();
-  };
-  document.addEventListener('keydown', onKey);
-  backdrop.addEventListener('click', () => dismissMenu());
-
-  menu.querySelectorAll('[data-nav]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const target = btn.getAttribute('data-nav');
-      dismissMenu();
-      window.location.hash = target;
-    });
-  });
-
-  menu.querySelector('#menu-install-btn')?.addEventListener('click', () => {
-    dismissMenu();
-    triggerInstallPrompt(trigger);
-  });
-
-  menuState = { open: true, el: menu, backdrop, trigger, onKey };
-}
-
-export function dismissMenu(immediate = false) {
-  if (!menuState.open) return;
-  const { el, backdrop, trigger, onKey } = menuState;
-  menuState = { open: false, el: null, backdrop: null, trigger: null };
-  if (onKey) document.removeEventListener('keydown', onKey);
-  if (trigger) trigger.setAttribute('aria-expanded', 'false');
-
-  if (immediate) {
-    backdrop?.remove();
-    el?.remove();
-    return;
-  }
-
-  const rect = trigger?.getBoundingClientRect();
-  closeOriginMenu(el, rect, () => {
-    backdrop?.remove();
-    el?.remove();
-  });
-}
+// Kept as a no-op export for router compatibility after removing top-bar menu
+export function dismissMenu() {}
