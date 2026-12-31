@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'yajurvedh-v2.5.0';
+const CACHE_VERSION = 'yajurvedh-v2.6.0';
 const STATIC_CACHE = `${CACHE_VERSION}-static`;
 const RUNTIME_CACHE = `${CACHE_VERSION}-runtime`;
 
@@ -56,7 +56,23 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Same-origin assets: cache-first with network fallback
+  // Same-origin JS/CSS bundles: network-first so updates always appear immediately
+  if (url.origin === self.location.origin && (url.pathname.endsWith('.js') || url.pathname.endsWith('.css'))) {
+    event.respondWith(
+      fetch(request)
+        .then((res) => {
+          if (res && res.status === 200 && res.type === 'basic') {
+            const clone = res.clone();
+            caches.open(RUNTIME_CACHE).then((c) => c.put(request, clone));
+          }
+          return res;
+        })
+        .catch(() => caches.match(request))
+    );
+    return;
+  }
+
+  // Other same-origin assets (images/icons/lottie): cache-first with network fallback
   if (url.origin === self.location.origin) {
     event.respondWith(
       caches.match(request).then((cached) => {
