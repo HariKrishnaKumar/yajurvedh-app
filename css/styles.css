@@ -2261,7 +2261,103 @@ body.is-device-preview {
 .preview-toolbar-right {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+/* Desktop Device Preview Theme Switch (64x32, sun left / moon right, gold knob) */
+.preview-theme-switch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 64px;
+  height: 32px;
+  padding: 0 9px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-elevated);
+  border: 1px solid var(--border-strong);
+  color: var(--muted);
+  flex-shrink: 0;
+  transition: background-color 220ms ease-out, border-color 220ms ease-out;
+}
+.preview-theme-switch:hover {
+  border-color: var(--gold-soft-border);
+}
+.preview-theme-track-icon {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted);
+  transition: color 180ms ease-out;
+}
+.preview-theme-switch[data-current-theme="light"] .preview-theme-sun,
+.preview-theme-switch[data-current-theme="dark"] .preview-theme-moon {
+  color: var(--on-gold);
+  z-index: 3;
+}
+.preview-theme-knob {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--gold);
+  z-index: 2;
+  will-change: transform;
+  transform: translateX(34px);
+  box-shadow: 0 2px 6px var(--backdrop-color);
+}
+.preview-theme-switch[data-current-theme="light"] .preview-theme-knob {
+  transform: translateX(0px);
+}
+
+/* Satin Ribbon Twist Animation (bottom edge of preview toolbar, never covers controls) */
+.satin-ribbon-host {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -3px;
+  height: 6px;
+  z-index: 35;
+  pointer-events: none;
+  perspective: 520px;
+  overflow: hidden;
+}
+.satin-ribbon-band {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transform-origin: center center;
+  will-change: transform, opacity;
+}
+.satin-ribbon-half {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50.2%;
+  opacity: 0;
+  will-change: transform, opacity;
+  background: linear-gradient(90deg, #A88442 0%, #E7CB8E 50%, #A88442 100%);
+}
+.satin-ribbon-left {
+  left: 0;
+  transform-origin: left center;
+}
+.satin-ribbon-right {
+  right: 0;
+  transform-origin: right center;
+}
+.satin-ribbon-sheen {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  will-change: transform, opacity;
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.72) 50%, transparent 100%);
 }
 
 .preview-picker-anchor {

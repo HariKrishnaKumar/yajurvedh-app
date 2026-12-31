@@ -9,8 +9,9 @@ import {
   loadPreviewSelection,
   savePreviewSelection,
 } from '../devices.js';
-import { isReducedMotion } from '../settings.js';
+import { isReducedMotion, getColorMode } from '../settings.js';
 import { Icon } from './icons.js';
+import { renderPreviewThemeSwitch, bindPreviewThemeSwitch } from './ribbon-theme-switch.js';
 import { escapeAttr, escapeHtml } from './media.js';
 import { showToast } from './toast.js';
 
@@ -74,6 +75,7 @@ export function mountDevicePreview(appRoot) {
         </div>
 
         <div class="preview-toolbar-right">
+          ${renderPreviewThemeSwitch('preview-theme-switch')}
           <button type="button" id="preview-clear-btn" class="btn-outline btn-sm focus-ring">Clear</button>
           <button type="button" id="preview-reset-btn" class="btn-gold btn-sm focus-ring">Reset</button>
         </div>
@@ -92,6 +94,8 @@ export function mountDevicePreview(appRoot) {
     </div>
   `;
 
+  const toolbarEl = appRoot.querySelector('.preview-toolbar');
+  const themeSwitchBtn = appRoot.querySelector('#preview-theme-switch');
   const pickerBtn = appRoot.querySelector('#device-picker-btn');
   const pickerPanel = appRoot.querySelector('#device-picker-panel');
   const pickerSummary = appRoot.querySelector('#device-picker-summary');
@@ -131,6 +135,13 @@ export function mountDevicePreview(appRoot) {
       iframe.src = buildIframeSrc(device);
       iframe.title = `${device.name} preview`;
       iframe.setAttribute('loading', 'eager');
+      iframe.addEventListener('load', () => {
+        try {
+          iframe.contentWindow?.postMessage({ type: 'yv:theme', mode: getColorMode() }, '*');
+        } catch {
+          // ignore
+        }
+      });
 
       screenEl.appendChild(iframe);
       frameEl.appendChild(screenEl);
@@ -461,10 +472,26 @@ export function mountDevicePreview(appRoot) {
   resizeObserver?.observe(stageEl);
   window.addEventListener('resize', layoutStage);
 
+  const broadcastTheme = (mode) => {
+    for (const slot of slots.values()) {
+      try {
+        slot.iframe.contentWindow?.postMessage({ type: 'yv:theme', mode }, '*');
+      } catch {
+        // ignore if iframe not yet ready
+      }
+    }
+  };
+
+  const detachThemeSwitch = bindPreviewThemeSwitch(themeSwitchBtn, {
+    toolbarEl,
+    onThemeSwap: broadcastTheme,
+  });
+
   renderPickerList();
   renderSlots();
 
   return () => {
+    detachThemeSwitch();
     document.removeEventListener('click', onDocClick);
     document.removeEventListener('keydown', onKeyDown);
     window.removeEventListener('resize', layoutStage);

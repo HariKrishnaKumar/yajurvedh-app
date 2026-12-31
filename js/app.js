@@ -1,4 +1,4 @@
-import { applySettingsToDom, getSettings } from './settings.js';
+import { applySettingsToDom, getSettings, setColorMode } from './settings.js';
 import { getUser } from './auth.js';
 import { applyFontFamily } from './ui/fonts.js';
 import { registerRoute, startRouter, setActiveCleanup, renderCurrentRoute } from './router.js';
@@ -143,3 +143,12 @@ async function syncViewportMode() {
 
 syncViewportMode();
 desktopMQ?.addEventListener?.('change', syncViewportMode);
+
+// Sync theme live inside Desktop Device Preview iframes without reload
+if (isIframePreview) {
+  window.addEventListener('message', (e) => {
+    if (e.data && e.data.type === 'yv:theme' && (e.data.mode === 'light' || e.data.mode === 'dark')) {
+      setColorMode(e.data.mode);
+    }
+  });
+}
