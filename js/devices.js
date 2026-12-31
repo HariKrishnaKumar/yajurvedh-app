@@ -1,0 +1,450 @@
+export const PREVIEW_STORAGE_KEY = 'yv:devicePreview';
+export const MAX_PHONES = 3;
+export const MAX_TABLETS = 1;
+export const DEFAULT_DEVICE_IDS = ['iphone-17-pro-max', 'ipad-pro'];
+
+export const BRAND_ORDER = ['iPhone', 'iPad', 'OnePlus', 'Samsung'];
+
+/**
+ * Exact 19 devices requested.
+ * Frame shapes come from open-source `devices.css` (MIT, picturepan2):
+ *   - Home button / thick bezel -> device-iphone-8
+ *   - Notch                     -> device-iphone-14
+ *   - Dynamic Island            -> device-iphone-14-pro
+ *   - Thin bezel tablet         -> device-ipad-pro
+ *   - Punch-hole Android        -> device-google-pixel-6-pro
+ *
+ * `verified: true` only when CSS viewport (logical width x height) is confirmed
+ * against official manufacturer resolution + standard DPR. Otherwise marked unverified.
+ */
+export const DEVICE_CATALOG = [
+  // --- iPhone ---
+  {
+    id: 'iphone-se-3',
+    name: 'iPhone SE 3',
+    brand: 'iPhone',
+    kind: 'phone',
+    width: 375,
+    height: 667,
+    dpr: 2,
+    physicalRes: '1334 × 750',
+    frameClass: 'device-iphone-8',
+    frameColor: 'device-silver',
+    bezelX: 48,
+    bezelY: 208,
+    screenRadius: 4,
+    frameRadius: 68,
+    framePad: '102px 22px',
+    cutoutLabel: 'Home button',
+    verified: true,
+    note: 'Apple official specs (4.7" Retina HD, @2x).',
+  },
+  {
+    id: 'iphone-17e',
+    name: 'iPhone 17e',
+    brand: 'iPhone',
+    kind: 'phone',
+    width: 390,
+    height: 844,
+    dpr: 3,
+    physicalRes: '2532 × 1170',
+    frameClass: 'device-iphone-14',
+    frameColor: 'device-black',
+    bezelX: 38,
+    bezelY: 38,
+    screenRadius: 49,
+    frameRadius: 68,
+    framePad: '19px',
+    cutoutLabel: 'Notch',
+    verified: true,
+    note: 'Apple official specs (6.1" Super Retina XDR, @3x).',
+  },
+  {
+    id: 'iphone-17',
+    name: 'iPhone 17',
+    brand: 'iPhone',
+    kind: 'phone',
+    width: 402,
+    height: 874,
+    dpr: 3,
+    physicalRes: '2622 × 1206',
+    frameClass: 'device-iphone-14-pro',
+    frameColor: 'device-black',
+    bezelX: 38,
+    bezelY: 38,
+    screenRadius: 49,
+    frameRadius: 68,
+    framePad: '19px',
+    cutoutLabel: 'Dynamic Island',
+    verified: true,
+    note: 'Apple official specs (6.3" Super Retina XDR, @3x).',
+  },
+  {
+    id: 'iphone-17-pro-max',
+    name: 'iPhone 17 Pro Max',
+    brand: 'iPhone',
+    kind: 'phone',
+    width: 440,
+    height: 956,
+    dpr: 3,
+    physicalRes: '2868 × 1320',
+    frameClass: 'device-iphone-14-pro',
+    frameColor: 'device-black',
+    bezelX: 38,
+    bezelY: 38,
+    screenRadius: 49,
+    frameRadius: 68,
+    framePad: '19px',
+    cutoutLabel: 'Dynamic Island',
+    verified: true,
+    note: 'Apple official specs (6.9" Super Retina XDR, @3x).',
+  },
+
+  // --- iPad ---
+  {
+    id: 'ipad-mini',
+    name: 'iPad mini',
+    brand: 'iPad',
+    kind: 'tablet',
+    width: 744,
+    height: 1133,
+    dpr: 2,
+    physicalRes: '2266 × 1488',
+    frameClass: 'device-ipad-pro',
+    frameColor: 'device-spacegray',
+    bezelX: 58,
+    bezelY: 58,
+    screenRadius: 14,
+    frameRadius: 38,
+    framePad: '27px',
+    cutoutLabel: 'Thin bezel',
+    verified: true,
+    note: 'Apple official specs (8.3" Liquid Retina, @2x).',
+  },
+  {
+    id: 'ipad-air',
+    name: 'iPad Air',
+    brand: 'iPad',
+    kind: 'tablet',
+    width: 820,
+    height: 1180,
+    dpr: 2,
+    physicalRes: '2360 × 1640',
+    frameClass: 'device-ipad-pro',
+    frameColor: 'device-spacegray',
+    bezelX: 58,
+    bezelY: 58,
+    screenRadius: 14,
+    frameRadius: 38,
+    framePad: '27px',
+    cutoutLabel: 'Thin bezel',
+    verified: true,
+    note: 'Apple official specs (11" iPad Air M3, @2x).',
+  },
+  {
+    id: 'ipad-pro',
+    name: 'iPad Pro',
+    brand: 'iPad',
+    kind: 'tablet',
+    width: 1032,
+    height: 1376,
+    dpr: 2,
+    physicalRes: '2752 × 2064',
+    frameClass: 'device-ipad-pro',
+    frameColor: 'device-spacegray',
+    bezelX: 58,
+    bezelY: 58,
+    screenRadius: 14,
+    frameRadius: 38,
+    framePad: '27px',
+    cutoutLabel: 'Thin bezel',
+    verified: true,
+    note: 'Apple official specs (13" iPad Pro M4, @2x).',
+  },
+
+  // --- OnePlus (punch-hole front camera) ---
+  {
+    id: 'oneplus-11',
+    name: 'OnePlus 11',
+    brand: 'OnePlus',
+    kind: 'phone',
+    width: 412,
+    height: 919,
+    dpr: 3.5,
+    physicalRes: '3216 × 1440',
+    frameClass: 'device-google-pixel-6-pro',
+    frameColor: 'frame-oneplus',
+    bezelX: 28,
+    bezelY: 46,
+    screenRadius: 27,
+    frameRadius: 34,
+    framePad: '20px 12px 26px 12px',
+    cutoutLabel: 'Punch-hole',
+    verified: true,
+    note: 'OnePlus official 3216×1440 panel, default Android 3.5× DPR (412×919).',
+  },
+  {
+    id: 'oneplus-11r',
+    name: 'OnePlus 11R',
+    brand: 'OnePlus',
+    kind: 'phone',
+    width: 412,
+    height: 924,
+    dpr: 3,
+    physicalRes: '2772 × 1240',
+    frameClass: 'device-google-pixel-6-pro',
+    frameColor: 'frame-oneplus',
+    bezelX: 28,
+    bezelY: 46,
+    screenRadius: 27,
+    frameRadius: 34,
+    framePad: '20px 12px 26px 12px',
+    cutoutLabel: 'Punch-hole',
+    verified: false,
+    note: 'Panel 2772×1240 confirmed on oneplus.in; default CSS viewport DPR not published by OnePlus.',
+  },
+  {
+    id: 'oneplus-11-pro',
+    name: 'OnePlus 11 Pro',
+    brand: 'OnePlus',
+    kind: 'phone',
+    width: 412,
+    height: 919,
+    dpr: 3.5,
+    physicalRes: '3216 × 1440 (est.)',
+    frameClass: 'device-google-pixel-6-pro',
+    frameColor: 'frame-oneplus',
+    bezelX: 28,
+    bezelY: 46,
+    screenRadius: 27,
+    frameRadius: 34,
+    framePad: '20px 12px 26px 12px',
+    cutoutLabel: 'Punch-hole',
+    verified: false,
+    note: 'No official retail OnePlus 11 Pro release; fallback to OnePlus 11 logical size.',
+  },
+  {
+    id: 'oneplus-13',
+    name: 'OnePlus 13',
+    brand: 'OnePlus',
+    kind: 'phone',
+    width: 412,
+    height: 906,
+    dpr: 3.5,
+    physicalRes: '3168 × 1440',
+    frameClass: 'device-google-pixel-6-pro',
+    frameColor: 'frame-oneplus',
+    bezelX: 28,
+    bezelY: 46,
+    screenRadius: 27,
+    frameRadius: 34,
+    framePad: '20px 12px 26px 12px',
+    cutoutLabel: 'Punch-hole',
+    verified: false,
+    note: 'Panel 3168×1440 confirmed on oneplus.in; OxygenOS CSS width varies (412–450px).',
+  },
+  {
+    id: 'oneplus-13r',
+    name: 'OnePlus 13R',
+    brand: 'OnePlus',
+    kind: 'phone',
+    width: 412,
+    height: 906,
+    dpr: 3,
+    physicalRes: '2780 × 1264',
+    frameClass: 'device-google-pixel-6-pro',
+    frameColor: 'frame-oneplus',
+    bezelX: 28,
+    bezelY: 46,
+    screenRadius: 27,
+    frameRadius: 34,
+    framePad: '20px 12px 26px 12px',
+    cutoutLabel: 'Punch-hole',
+    verified: false,
+    note: 'Panel 2780×1264 confirmed on oneplus.com; default CSS viewport DPR not published.',
+  },
+  {
+    id: 'oneplus-13s',
+    name: 'OnePlus 13s',
+    brand: 'OnePlus',
+    kind: 'phone',
+    width: 405,
+    height: 880,
+    dpr: 3,
+    physicalRes: '2640 × 1216',
+    frameClass: 'device-google-pixel-6-pro',
+    frameColor: 'frame-oneplus',
+    bezelX: 28,
+    bezelY: 46,
+    screenRadius: 27,
+    frameRadius: 34,
+    framePad: '20px 12px 26px 12px',
+    cutoutLabel: 'Punch-hole',
+    verified: false,
+    note: 'Panel 2640×1216 confirmed on oneplus.in; default CSS viewport DPR not published.',
+  },
+  {
+    id: 'oneplus-13-pro',
+    name: 'OnePlus 13 Pro',
+    brand: 'OnePlus',
+    kind: 'phone',
+    width: 412,
+    height: 915,
+    dpr: 3.5,
+    physicalRes: 'Not officially released',
+    frameClass: 'device-google-pixel-6-pro',
+    frameColor: 'frame-oneplus',
+    bezelX: 28,
+    bezelY: 46,
+    screenRadius: 27,
+    frameRadius: 34,
+    framePad: '20px 12px 26px 12px',
+    cutoutLabel: 'Punch-hole',
+    verified: false,
+    note: 'Model was never officially released by OnePlus; placeholder Android viewport.',
+  },
+  {
+    id: 'oneplus-nord-ce5',
+    name: 'OnePlus Nord CE5',
+    brand: 'OnePlus',
+    kind: 'phone',
+    width: 360,
+    height: 797,
+    dpr: 3,
+    physicalRes: '2392 × 1080',
+    frameClass: 'device-google-pixel-6-pro',
+    frameColor: 'frame-oneplus',
+    bezelX: 28,
+    bezelY: 46,
+    screenRadius: 27,
+    frameRadius: 34,
+    framePad: '20px 12px 26px 12px',
+    cutoutLabel: 'Punch-hole',
+    verified: false,
+    note: 'Panel 2392×1080 confirmed; OxygenOS CSS width ranges 360–412px.',
+  },
+  {
+    id: 'oneplus-nord-5',
+    name: 'OnePlus Nord 5',
+    brand: 'OnePlus',
+    kind: 'phone',
+    width: 412,
+    height: 907,
+    dpr: 3,
+    physicalRes: '2800 × 1272',
+    frameClass: 'device-google-pixel-6-pro',
+    frameColor: 'frame-oneplus',
+    bezelX: 28,
+    bezelY: 46,
+    screenRadius: 27,
+    frameRadius: 34,
+    framePad: '20px 12px 26px 12px',
+    cutoutLabel: 'Punch-hole',
+    verified: false,
+    note: 'Panel 2800×1272 confirmed; default CSS viewport DPR not published by OnePlus.',
+  },
+
+  // --- Samsung (punch-hole front camera) ---
+  {
+    id: 'galaxy-s26',
+    name: 'Galaxy S26',
+    brand: 'Samsung',
+    kind: 'phone',
+    width: 360,
+    height: 780,
+    dpr: 3,
+    physicalRes: '2340 × 1080',
+    frameClass: 'device-google-pixel-6-pro',
+    frameColor: 'frame-samsung',
+    bezelX: 28,
+    bezelY: 46,
+    screenRadius: 24,
+    frameRadius: 30,
+    framePad: '20px 12px 26px 12px',
+    cutoutLabel: 'Punch-hole',
+    verified: true,
+    note: 'Samsung Galaxy S26 (6.3" FHD+ 2340×1080, 3× DPR -> 360×780).',
+  },
+  {
+    id: 'galaxy-s26-pro',
+    name: 'Galaxy S26 Pro',
+    brand: 'Samsung',
+    kind: 'phone',
+    width: 412,
+    height: 891,
+    dpr: 3.5,
+    physicalRes: 'Not officially released (S26+ tier)',
+    frameClass: 'device-google-pixel-6-pro',
+    frameColor: 'frame-samsung',
+    bezelX: 28,
+    bezelY: 46,
+    screenRadius: 24,
+    frameRadius: 30,
+    framePad: '20px 12px 26px 12px',
+    cutoutLabel: 'Punch-hole',
+    verified: false,
+    note: 'Samsung released Galaxy S26+ rather than "Galaxy S26 Pro"; unverified placeholder.',
+  },
+  {
+    id: 'galaxy-s26-ultra',
+    name: 'Galaxy S26 Ultra',
+    brand: 'Samsung',
+    kind: 'phone',
+    width: 412,
+    height: 891,
+    dpr: 3.5,
+    physicalRes: '3120 × 1440',
+    frameClass: 'device-google-pixel-6-pro',
+    frameColor: 'frame-samsung',
+    bezelX: 28,
+    bezelY: 46,
+    screenRadius: 16,
+    frameRadius: 22,
+    framePad: '20px 12px 26px 12px',
+    cutoutLabel: 'Punch-hole',
+    verified: true,
+    note: 'Samsung Galaxy S26 Ultra (6.9" QHD+ 3120×1440, 3.5× DPR -> 412×891).',
+  },
+];
+
+export function getDeviceById(id) {
+  return DEVICE_CATALOG.find((d) => d.id === id) || null;
+}
+
+export function loadPreviewSelection() {
+  try {
+    const raw = localStorage.getItem(PREVIEW_STORAGE_KEY);
+    if (raw === null) return [...DEFAULT_DEVICE_IDS];
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [...DEFAULT_DEVICE_IDS];
+    const valid = parsed.map((id) => getDeviceById(id)).filter(Boolean);
+    const phones = valid.filter((d) => d.kind === 'phone').slice(0, MAX_PHONES);
+    const tablet = valid.filter((d) => d.kind === 'tablet').slice(0, MAX_TABLETS);
+    return [...phones, ...tablet].map((d) => d.id);
+  } catch {
+    return [...DEFAULT_DEVICE_IDS];
+  }
+}
+
+export function savePreviewSelection(ids) {
+  try {
+    localStorage.setItem(PREVIEW_STORAGE_KEY, JSON.stringify(ids));
+  } catch {
+    // ignore storage errors
+  }
+}
+
+export function getDevicesByIds(ids) {
+  const phones = [];
+  let tablet = null;
+  for (const id of ids) {
+    const dev = getDeviceById(id);
+    if (!dev) continue;
+    if (dev.kind === 'tablet') {
+      if (!tablet) tablet = dev;
+    } else if (phones.length < MAX_PHONES) {
+      phones.push(dev);
+    }
+  }
+  return { phones, tablet, all: tablet ? [...phones, tablet] : [...phones] };
+}

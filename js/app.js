@@ -1,7 +1,7 @@
 import { applySettingsToDom, getSettings } from './settings.js';
 import { getUser } from './auth.js';
 import { applyFontFamily } from './ui/fonts.js';
-import { registerRoute, startRouter, setActiveCleanup } from './router.js';
+import { registerRoute, startRouter, setActiveCleanup, renderCurrentRoute } from './router.js';
 import { renderAppShell, updateShellActiveNav, dismissMenu } from './ui/shell.js';
 import { initInstallPrompt } from './ui/install-prompt.js';
 import { animatePageEnter } from './motion/index.js';
@@ -12,9 +12,15 @@ import { renderSignUpPage, renderSignInPage } from './ui/pages/auth-pages.js';
 import { renderAboutPage } from './ui/pages/about.js';
 
 const appRoot = document.getElementById('app');
+const isIframePreview = new URLSearchParams(window.location.search).get('preview') === '1';
+const desktopMQ = window.matchMedia ? window.matchMedia('(min-width: 1024px)') : null;
+
 let shellMounted = false;
 let mainEl = null;
 let lastShellIsAdmin = null;
+let routerStarted = false;
+let previewCleanup = null;
+let previewModeActive = false;
 
 function ensureShell(route) {
   dismissMenu(true);
@@ -91,7 +97,7 @@ registerRoute('/sign-up', () => mountAuth(renderSignUpPage));
 registerRoute('/sign-in', () => mountAuth(renderSignInPage));
 
 // 3. Register Service Worker for offline PWA support
-if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
+if ('serviceWorker' in navigator && window.location.protocol.startsWith('http') && !isIframePreview) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('./sw.js').catch(() => {
       // ignore SW registration failure in restricted environments
@@ -99,5 +105,39 @@ if ('serviceWorker' in navigator && window.location.protocol.startsWith('http'))
   });
 }
 
-// 4. Start SPA router
-startRouter();
+// 4. Switch cleanly between Desktop Device Preview (>=1024px) and normal mobile/tablet app
+async function syncViewportMode() {
+  const shouldUsePreview = !isIframePreview && Boolean(desktopMQ?.matches);
+
+  if (shouldUsePreview) {
+    if (previewModeActive) return;
+    previewModeActive = true;
+    shellMounted = false;
+    mainEl = null;
+    dismissMenu(true);
+    setActiveCleanup(null);
+    document.body.classList.add('is-device-preview');
+    const { mountDevicePreview } = await import('./ui/device-preview.js');
+    // Guard against rapid resize while chunk was loading
+    if (!previewModeActive) return;
+    previewCleanup = mountDevicePreview(appRoot);
+  } else {
+    if (previewModeActive) {
+      previewModeActive = false;
+      previewCleanup?.();
+      previewCleanup = null;
+      document.body.classList.remove('is-device-preview');
+    }
+    if (!routerStarted) {
+      routerStarted = true;
+      startRouter();
+    } else {
+      shellMounted = false;
+      mainEl = null;
+      renderCurrentRoute();
+    }
+  }
+}
+
+syncViewportMode();
+desktopMQ?.addEventListener?.('change', syncViewportMode);
