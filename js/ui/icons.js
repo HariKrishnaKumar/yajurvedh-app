@@ -17,7 +17,7 @@ export const SEMANTIC_ICONS = [
   'shield', 'handshake', 'hardHat',
   'arrowRight', 'caretRight', 'plus', 'check', 'signOut', 'close',
   'sun', 'moon',
-  'edit', 'trash', 'more',
+  'edit', 'trash', 'more', 'download',
 ];
 
 function renderSvg(packId, name, opts = {}) {

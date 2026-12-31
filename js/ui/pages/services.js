@@ -1,16 +1,44 @@
 import { COMPANY } from '../../data.js';
+import { Icon } from '../icons.js';
 import { renderUnifiedCard } from '../cards.js';
-import { bindMediaHandlers } from '../media.js';
+import { bindMediaHandlers, escapeAttr } from '../media.js';
+import { openServiceDetail, closeActiveServiceDetail } from '../service-detail.js';
 import { attachVelocityTilt, staggerEntrance } from '../../motion/index.js';
 
 function formatYajuTitle(title) {
   return String(title || '').replace(/^Yaju-/, 'Yaju \u2013 ');
 }
 
+function renderViewDetailsBtn(id, title) {
+  return `
+    <button
+      type="button"
+      class="btn-view-details focus-ring"
+      data-open-detail="${escapeAttr(id)}"
+      aria-label="View details for ${escapeAttr(title)}"
+    >
+      <span>View details</span>
+      ${Icon.render('arrowRight', { size: 16 })}
+    </button>
+  `;
+}
+
 export function renderServicesPage(container) {
+  const catalogById = new Map();
+
   const programCards = COMPANY.programs
-    .map((prg, idx) =>
-      renderUnifiedCard({
+    .map((prg, idx) => {
+      const detailItem = {
+        id: prg.id,
+        title: prg.title,
+        category: 'Programs Offered',
+        imageId: prg.imageId,
+        alt: prg.alt,
+        bullets: prg.bullets,
+        icon: prg.icon,
+      };
+      catalogById.set(prg.id, detailItem);
+      return renderUnifiedCard({
         id: prg.id,
         imageId: prg.imageId,
         title: prg.title,
@@ -20,13 +48,24 @@ export function renderServicesPage(container) {
         bullets: prg.bullets,
         eager: idx < 3,
         kind: 'program',
-      })
-    )
+        actionHtml: renderViewDetailsBtn(prg.id, prg.title),
+      });
+    })
     .join('');
 
   const whyCards = COMPANY.services
-    .map((svc) =>
-      renderUnifiedCard({
+    .map((svc) => {
+      const detailItem = {
+        id: svc.id,
+        title: svc.title,
+        category: 'Why Yajurvedh',
+        photo: svc.photo,
+        alt: svc.alt,
+        bullets: svc.bullets,
+        icon: svc.icon,
+      };
+      catalogById.set(svc.id, detailItem);
+      return renderUnifiedCard({
         id: svc.id,
         photo: svc.photo,
         alt: svc.alt,
@@ -35,23 +74,36 @@ export function renderServicesPage(container) {
         icon: svc.icon,
         bullets: svc.bullets,
         kind: 'service',
-      })
-    )
+        actionHtml: renderViewDetailsBtn(svc.id, svc.title),
+      });
+    })
     .join('');
 
   const yajuCards = COMPANY.aiSolutions
-    .map((sol) =>
-      renderUnifiedCard({
+    .map((sol) => {
+      const displayTitle = formatYajuTitle(sol.title);
+      const detailItem = {
+        id: sol.id,
+        title: displayTitle,
+        category: 'AI Enables Enterprise Solutions',
+        photo: sol.photo,
+        alt: sol.alt,
+        summary: sol.summary,
+        icon: sol.icon,
+      };
+      catalogById.set(sol.id, detailItem);
+      return renderUnifiedCard({
         id: sol.id,
         photo: sol.photo,
         alt: sol.alt,
-        title: formatYajuTitle(sol.title),
+        title: displayTitle,
         tag: sol.tag,
         icon: sol.icon,
         summary: sol.summary,
         kind: 'yaju-ai',
-      })
-    )
+        actionHtml: renderViewDetailsBtn(sol.id, displayTitle),
+      });
+    })
     .join('');
 
   container.innerHTML = `
@@ -115,6 +167,16 @@ export function renderServicesPage(container) {
   staggerEntrance(container.querySelectorAll('.media-card'), 25);
   const detachTilt = attachVelocityTilt(container.querySelectorAll('.tilt-card'));
 
+  container.querySelectorAll('[data-open-detail]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const id = btn.getAttribute('data-open-detail');
+      const item = catalogById.get(id);
+      if (!item) return;
+      const cardEl = btn.closest('.media-card');
+      openServiceDetail(item, btn, { cardEl });
+    });
+  });
+
   const pills = container.querySelectorAll('[data-card-state]');
   const allCards = container.querySelectorAll('.media-card');
   pills.forEach((pill) => {
@@ -132,5 +194,8 @@ export function renderServicesPage(container) {
     });
   });
 
-  return () => detachTilt();
+  return () => {
+    detachTilt();
+    closeActiveServiceDetail();
+  };
 }

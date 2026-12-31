@@ -50,6 +50,7 @@ const MAP = {
   edit:        { ph: 'pencil-simple',    lu: 'Pencil',         ms: 'edit-outline-rounded',           tb: 'pencil',          io: 'create-outline' },
   trash:       { ph: 'trash',            lu: 'Trash2',         ms: 'delete-outline-rounded',         tb: 'trash',           io: 'trash-outline' },
   more:        { ph: 'dots-three-vertical', lu: 'MoreVertical', ms: 'more-vert',                     tb: 'dots-vertical',   io: 'ellipsis-vertical' },
+  download:    { ph: 'download-simple',  lu: 'Download',       ms: 'download-rounded',               tb: 'download',        io: 'download-outline' },
 };
 
 function extractInnerSvg(svgText) {

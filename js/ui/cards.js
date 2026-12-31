@@ -26,11 +26,11 @@ export function renderUnifiedCard({
 
   const headerVisual = hasPhoto
     ? `
-      <div class="media-frame">
+      <div class="media-frame" data-layout-id="service-photo-${escapeHtml(id)}">
         ${renderMediaPicture({ id: imageId || id, photo, title, alt: alt || title, eager })}
         <div class="card-skeleton skeleton skeleton-overlay" hidden aria-hidden="true"></div>
         <span class="media-pill">${escapeHtml(tag)}</span>
-        <h3 class="media-overlay-title">${escapeHtml(title)}</h3>
+        <h3 class="media-overlay-title" data-layout-id="service-title-${escapeHtml(id)}">${escapeHtml(title)}</h3>
       </div>`
     : `
       <div class="card-monogram-head">

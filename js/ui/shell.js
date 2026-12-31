@@ -3,6 +3,7 @@ import { getUser } from '../auth.js';
 import { searchCatalog } from '../data.js';
 import { escapeHtml } from './media.js';
 import { renderThemeToggle, bindThemeToggle } from './theme-toggle.js';
+import { canShowInstallButton, syncInstallButtons, triggerInstallPrompt } from './install-prompt.js';
 import { createTabPill, TAB_PILL_TOKENS } from './tab-pill.js';
 import {
   animateSearchOpen,
@@ -87,6 +88,17 @@ export function renderAppShell(appRoot, activeRoute) {
           </nav>
 
           <div class="topbar-actions">
+            <button
+              id="topbar-install-btn"
+              type="button"
+              class="btn-install-topbar focus-ring"
+              data-install-app
+              aria-label="Install app"
+              ${canShowInstallButton() ? '' : 'hidden'}
+            >
+              ${Icon.render('download', { size: 17 })}
+              <span class="install-btn-label">Install</span>
+            </button>
             ${renderThemeToggle('topbar-theme-toggle', true)}
             <button id="search-open-btn" type="button" class="icon-btn focus-ring" aria-label="Open search">
               ${Icon.render('search', { size: 20 })}
@@ -142,6 +154,9 @@ export function updateShellActiveNav(activeRoute, { immediate = false } = {}) {
 
 function bindShellInteractions(appRoot, initialRoute) {
   bindThemeToggle(appRoot.querySelector('#topbar-theme-toggle'));
+  const topInstallBtn = appRoot.querySelector('#topbar-install-btn');
+  topInstallBtn?.addEventListener('click', () => triggerInstallPrompt(topInstallBtn));
+  syncInstallButtons(appRoot);
 
   // Instantiate shared-layout Tab Pill controllers (mobile bottom + tablet/desktop top)
   bottomTabPill = createTabPill({
@@ -278,6 +293,7 @@ function toggleMenu(trigger, kind) {
       <button type="button" class="menu-item focus-ring" data-nav="#/sign-up">${Icon.render('user', { size: 18 })}<span>Create account</span></button>
       <button type="button" class="menu-item focus-ring" data-nav="#/sign-in">${Icon.render('lock', { size: 18 })}<span>Sign in</span></button>
       <button type="button" class="menu-item focus-ring" data-nav="#/about">${Icon.render('compass', { size: 18 })}<span>About &amp; credits</span></button>
+      ${canShowInstallButton() ? `<div class="menu-divider"></div><button type="button" class="menu-item focus-ring" id="menu-install-btn" data-install-app>${Icon.render('download', { size: 18, active: true })}<span>Install app</span></button>` : ''}
     `;
   }
 
@@ -303,6 +319,11 @@ function toggleMenu(trigger, kind) {
       dismissMenu();
       window.location.hash = target;
     });
+  });
+
+  menu.querySelector('#menu-install-btn')?.addEventListener('click', () => {
+    dismissMenu();
+    triggerInstallPrompt(trigger);
   });
 
   menuState = { open: true, el: menu, backdrop, trigger, onKey };
