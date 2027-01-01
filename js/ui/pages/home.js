@@ -11,49 +11,46 @@ import {
   staggerEntrance,
 } from '../../motion/index.js';
 
-// Partner carousel rows (exact requested order, loaded from images/).
+// Partner carousel rows (exact requested order).
+// 21 logos use losslessly trimmed alpha-transparent copies in `images/partners-transparent/`
+// (originals in `images/` left unchanged). Aditya Birla Group keeps its official solid sunburst mark.
 const PARTNERS_ROW_1 = [
-  { name: 'BGS', file: 'bgs-logo.webp', tone: 'dark' },
-  { name: 'Arkance', file: 'arkance.webp', tone: 'dark' },
-  { name: 'Fund a Child India', file: 'fund_a_child_india.webp', tone: 'solid' },
-  { name: 'Zyoin', file: 'zyoin.webp', tone: 'dark' },
-  { name: 'VTU', file: 'VTU-logo.webp', tone: 'solid' },
-  { name: 'PhonePe', file: 'phonepay.svg.webp', tone: 'dark' },
-  { name: 'ANZ', file: 'anz.webp', tone: 'solid' },
-  { name: 'Maruti Suzuki', file: 'Maruti-suzuki_logo_v1.svg.webp', tone: 'dark' },
-  { name: 'Capricot', file: 'capricot.webp', tone: 'solid' },
-  { name: 'Kotak Life', file: 'kotak_life.webp', tone: 'dark' },
-  { name: 'SPAN', file: 'span.webp', tone: 'solid' },
-  { name: 'RP Tech NVIDIA', file: 'RP-tech-Nvidia_Logo.webp', tone: 'dark' },
+  { name: 'BGS', file: 'partners-transparent/bgs-logo.webp' },
+  { name: 'Arkance', file: 'partners-transparent/arkance.webp' },
+  { name: 'Fund a Child India', file: 'partners-transparent/fund_a_child_india.webp' },
+  { name: 'Zyoin', file: 'partners-transparent/zyoin.webp' },
+  { name: 'VTU', file: 'partners-transparent/VTU-logo.webp' },
+  { name: 'PhonePe', file: 'partners-transparent/phonepay.svg.webp' },
+  { name: 'ANZ', file: 'partners-transparent/anz.webp' },
+  { name: 'Maruti Suzuki', file: 'partners-transparent/Maruti-suzuki_logo_v1.svg.webp' },
+  { name: 'Capricot', file: 'partners-transparent/capricot.webp' },
+  { name: 'Kotak Life', file: 'partners-transparent/kotak_life.webp' },
+  { name: 'SPAN', file: 'partners-transparent/span.webp' },
+  { name: 'RP Tech NVIDIA', file: 'partners-transparent/RP-tech-Nvidia_Logo.webp' },
 ];
 
 const PARTNERS_ROW_2 = [
-  { name: 'CHRIST', file: 'christ.webp', tone: 'light' },
-  { name: 'Aditya Birla Group', file: 'Aditya_Birla_Group_logo.webp', tone: 'solid' },
-  { name: 'Red Hat', file: 'redhat.webp', tone: 'light' },
-  { name: 'Toyota', file: 'Toyota.webp', tone: 'light' },
-  { name: 'Airtel', file: 'airtel.webp', tone: 'light' },
-  { name: 'AMD', file: 'amd.webp', tone: 'light' },
-  { name: 'ICICI Bank', file: 'icici bank.webp', tone: 'solid' },
-  { name: 'Nayara', file: 'nayara.webp', tone: 'solid' },
-  { name: 'SAIL', file: 'sail.webp', tone: 'dark' },
-  { name: 'Samsung', file: 'samsung.webp', tone: 'dark' },
+  { name: 'CHRIST', file: 'partners-transparent/christ.webp' },
+  { name: 'Aditya Birla Group', file: 'Aditya_Birla_Group_logo.webp' },
+  { name: 'Red Hat', file: 'partners-transparent/redhat.webp' },
+  { name: 'Toyota', file: 'partners-transparent/Toyota.webp' },
+  { name: 'Airtel', file: 'partners-transparent/airtel.webp' },
+  { name: 'AMD', file: 'partners-transparent/amd.webp' },
+  { name: 'ICICI Bank', file: 'partners-transparent/icici bank.webp' },
+  { name: 'Nayara', file: 'partners-transparent/nayara.webp' },
+  { name: 'SAIL', file: 'partners-transparent/sail.webp' },
+  { name: 'Samsung', file: 'partners-transparent/samsung.webp' },
 ];
 
 function renderPartnerCard(partner, isDuplicate = false) {
   const src = encodeURI(`./images/${partner.file}`);
-  const toneClass = partner.tone === 'light'
-    ? 'partner-logo-light-ink'
-    : partner.tone === 'dark'
-      ? 'partner-logo-dark-ink'
-      : '';
   return `
-    <div class="partner-card ${toneClass ? `card-${toneClass}` : ''}" ${isDuplicate ? 'aria-hidden="true"' : ''} title="${escapeHtml(partner.name)}">
+    <div class="partner-card" ${isDuplicate ? 'aria-hidden="true"' : ''} title="${escapeHtml(partner.name)}">
       <img
         src="${src}"
         alt="${isDuplicate ? '' : escapeHtml(partner.name)}"
         loading="lazy"
-        class="partner-logo-img ${toneClass}"
+        class="partner-logo-img"
       />
     </div>
   `;
