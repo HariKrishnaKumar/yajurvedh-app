@@ -2699,170 +2699,141 @@ body.is-device-preview {
   transform: none !important;
 }
 
-/* PART 2 — Scroll Spy "Our Company" Section */
-.company-spy-section {
+/* Partner Carousel ("Our Partners" — two continuous opposite-direction rows) */
+@keyframes partners-scroll-ltr {
+  from { transform: translateX(-50%); }
+  to   { transform: translateX(0%); }
+}
+@keyframes partners-scroll-rtl {
+  from { transform: translateX(0%); }
+  to   { transform: translateX(-50%); }
+}
+
+.partners-section {
   display: flex;
   flex-direction: column;
-  gap: 20px;
-  padding-top: 12px;
+  gap: 16px;
 }
-.company-section-heading {
+.partners-heading {
   font-family: 'Poppins', var(--font-display);
   font-weight: 600;
-  font-size: clamp(24px, 3.2vw, 30px);
+  font-size: 22px;
   color: var(--text);
 }
-.company-spy-layout {
+.partners-marquee {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 12px;
 }
-.company-spy-nav {
+.partners-viewport {
+  overflow: hidden;
+  width: 100%;
+  mask-image: linear-gradient(90deg, transparent 0%, #000 5%, #000 95%, transparent 100%);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 5%, #000 95%, transparent 100%);
+}
+.partners-track {
   display: flex;
-  flex-direction: row;
   align-items: center;
-  gap: 8px;
-  overflow-x: auto;
-  scrollbar-width: none;
-  padding: 4px 2px 8px;
-  -webkit-overflow-scrolling: touch;
+  gap: 12px;
+  width: max-content;
+  will-change: transform;
 }
-.company-spy-nav::-webkit-scrollbar {
-  display: none;
+.partners-track-ltr {
+  animation: partners-scroll-ltr 40s linear infinite;
 }
-.company-spy-btn {
-  flex-shrink: 0;
-  padding: 8px 14px;
-  border-radius: var(--radius-pill);
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--muted);
+.partners-track-rtl {
+  animation: partners-scroll-rtl 40s linear infinite;
+}
+.partners-marquee:hover .partners-track,
+.partners-track.is-paused {
+  animation-play-state: paused;
+}
+
+/* Phones: 2 cards visible at a time */
+.partner-card {
+  flex: 0 0 calc((100vw - 44px) / 2);
+  height: 72px;
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   background: var(--card);
   border: 1px solid var(--border-color);
-  white-space: nowrap;
-  transition: color 160ms ease-out, background-color 160ms ease-out, border-color 160ms ease-out;
+  border-radius: 16px;
+  text-align: center;
+  transition: border-color 180ms ease-out, background-color 300ms ease-out;
 }
-.company-spy-btn:hover {
-  color: var(--text);
+.partner-card:hover {
   border-color: var(--gold-soft-border);
 }
-.company-spy-btn.is-active {
-  color: var(--on-gold);
-  background: var(--gold);
-  border-color: var(--gold);
+.partner-wordmark {
+  font-family: 'Poppins', var(--font-body);
   font-weight: 600;
-}
-
-.company-spy-content {
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-  min-width: 0;
-}
-.company-spy-panel {
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-}
-.company-spy-media {
-  position: relative;
-  aspect-ratio: 16 / 9;
-  max-height: 280px;
-  width: 100%;
-  overflow: hidden;
-  background: var(--surface-elevated);
-}
-.company-spy-img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center 30%;
-  display: block;
-}
-.company-spy-scrim {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(180deg, rgba(11, 15, 20, 0.12) 0%, rgba(11, 15, 20, 0.8) 100%);
-  pointer-events: none;
-}
-.company-spy-heading {
-  position: absolute;
-  left: 20px;
-  right: 20px;
-  bottom: 16px;
-  font-size: clamp(20px, 3vw, 26px);
-  font-weight: 700;
-  color: var(--photo-title);
-}
-.company-spy-body {
-  padding: var(--card-pad);
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-.company-spy-intro {
-  font-size: 15px;
-  line-height: 1.55;
-  color: var(--text);
-}
-.company-spy-copy {
-  font-size: 14px;
-  line-height: 1.5;
+  font-size: 13px;
+  letter-spacing: 0.03em;
   color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
-.company-spy-groups {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 14px;
-}
-@media (min-width: 640px) {
-  .company-spy-groups {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
-.company-spy-group {
-  padding: 14px 16px;
-  border-radius: var(--radius-input);
-  background: var(--surface-elevated);
-  border: 1px solid var(--border-color);
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-.company-spy-group-title {
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--gold-text);
-  margin: 0;
+.partner-logo-img {
+  max-height: 44px;
+  max-width: 100%;
+  object-fit: contain;
 }
 
+/* Tablets and desktop: 5 or more cards visible at a time */
+@media (min-width: 744px) {
+  .partner-card {
+    flex: 0 0 128px;
+  }
+}
 @media (min-width: 1024px) {
-  .company-spy-layout {
-    display: grid;
-    grid-template-columns: 240px minmax(0, 1fr);
-    gap: 28px;
-    align-items: start;
+  .partner-card {
+    flex: 0 0 170px;
   }
-  .company-spy-nav {
-    position: sticky;
-    top: 96px;
-    flex-direction: column;
-    align-items: stretch;
-    overflow-x: visible;
-    padding: 0;
-    gap: 6px;
+}
+
+/* Reduced motion: no animation, wrapped static grid (hide duplicate clones) */
+@media (prefers-reduced-motion: reduce) {
+  .partners-viewport {
+    overflow: visible;
+    mask-image: none;
+    -webkit-mask-image: none;
   }
-  .company-spy-btn {
-    text-align: left;
-    border-radius: 12px;
-    padding: 11px 14px;
-    white-space: normal;
+  .partners-track {
+    animation: none !important;
+    transform: none !important;
+    width: 100%;
+    flex-wrap: wrap;
+    justify-content: center;
   }
-  .company-spy-btn.is-active {
-    background: var(--gold-soft-bg);
-    color: var(--gold-text);
-    border-color: var(--gold);
+  .partner-card[aria-hidden="true"] {
+    display: none;
   }
+  .partner-card {
+    flex: 1 1 150px;
+    max-width: 220px;
+  }
+}
+.reduce-motion .partners-viewport {
+  overflow: visible;
+  mask-image: none;
+  -webkit-mask-image: none;
+}
+.reduce-motion .partners-track {
+  animation: none !important;
+  transform: none !important;
+  width: 100%;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.reduce-motion .partner-card[aria-hidden="true"] {
+  display: none;
+}
+.reduce-motion .partner-card {
+  flex: 1 1 150px;
+  max-width: 220px;
 }
 
 /* PART 4 — Film Grain Full-Screen Overlay (above page content, below modals) */

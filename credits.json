@@ -321,50 +321,6 @@
         "mobile": "images/cards/ai-digital-literacy-800.webp",
         "tablet": "images/cards/ai-digital-literacy-1200.webp"
       }
-    },
-    {
-      "id": "company-core-values",
-      "group": "Our Company (Reference)",
-      "title": "Core Values",
-      "source": "Reference archive (about.webp)",
-      "license": "Project reference archive",
-      "alt": "Wooden letters spelling Core Values arranged on a textured surface",
-      "files": {
-        "desktop": "images/company/company-core-values.webp"
-      }
-    },
-    {
-      "id": "company-interview",
-      "group": "Our Company (Reference)",
-      "title": "Team & Interviews",
-      "source": "Reference archive (interview.webp)",
-      "license": "Project reference archive",
-      "alt": "Two professionals having a focused interview conversation in a modern office",
-      "files": {
-        "desktop": "images/company/company-interview.webp"
-      }
-    },
-    {
-      "id": "company-analytics",
-      "group": "Our Company (Reference)",
-      "title": "Analytics & Planning",
-      "source": "Reference archive (Analytics.webp)",
-      "license": "Project reference archive",
-      "alt": "Flat-lay of calculator, charts on phone, magnifying glass, and clock on dark surface",
-      "files": {
-        "desktop": "images/company/company-analytics.webp"
-      }
-    },
-    {
-      "id": "company-problem-solving",
-      "group": "Our Company (Reference)",
-      "title": "Strategic Problem Solving",
-      "source": "Reference archive (aptitude.webp)",
-      "license": "Project reference archive",
-      "alt": "Balanced colorful puzzle cube resting on a warm wooden desk",
-      "files": {
-        "desktop": "images/company/company-problem-solving.webp"
-      }
     }
   ]
 }
