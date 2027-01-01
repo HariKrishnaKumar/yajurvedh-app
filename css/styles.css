@@ -2779,7 +2779,25 @@ body.is-device-preview {
 .partner-logo-img {
   max-height: 44px;
   max-width: 100%;
+  width: auto;
+  height: auto;
   object-fit: contain;
+}
+/* Contrast plates using CSS variables so white-ink and dark-ink logos read crisply in both themes */
+:root .partner-logo-dark-ink {
+  background: var(--text);
+  padding: 5px 10px;
+  border-radius: 8px;
+}
+[data-theme="light"] .partner-logo-dark-ink {
+  background: transparent;
+  padding: 0;
+  border-radius: 0;
+}
+[data-theme="light"] .partner-logo-light-ink {
+  background: var(--text);
+  padding: 5px 10px;
+  border-radius: 8px;
 }
 
 /* Tablets and desktop: 5 or more cards visible at a time */

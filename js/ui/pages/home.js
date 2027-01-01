@@ -11,42 +11,50 @@ import {
   staggerEntrance,
 } from '../../motion/index.js';
 
-// Partner carousel rows (exact requested order).
-// Note: logo image files are not currently present directly in `images/` — we render
-// clean wordmark fallback cards inside the marquee so there are zero 404s, while keeping
-// the exact filenames mapped for drop-in replacement.
+// Partner carousel rows (exact requested order, loaded from images/).
 const PARTNERS_ROW_1 = [
-  { name: 'BGS', file: 'bgs-logo.webp' },
-  { name: 'Arkance', file: 'arkance.webp' },
-  { name: 'Fund a Child India', file: 'fund_a_child_india.webp' },
-  { name: 'Zyoin', file: 'zyoin.webp' },
-  { name: 'VTU', file: 'VTU-logo.webp' },
-  { name: 'PhonePe', file: 'phonepay.svg.webp' },
-  { name: 'ANZ', file: 'anz.webp' },
-  { name: 'Maruti Suzuki', file: 'Maruti-suzuki_logo_v1.svg.webp' },
-  { name: 'Capricot', file: 'capricot.webp' },
-  { name: 'Kotak Life', file: 'kotak_life.webp' },
-  { name: 'SPAN', file: 'span.webp' },
-  { name: 'RP Tech NVIDIA', file: 'RP-tech-Nvidia_Logo.webp' },
+  { name: 'BGS', file: 'bgs-logo.webp', tone: 'dark' },
+  { name: 'Arkance', file: 'arkance.webp', tone: 'dark' },
+  { name: 'Fund a Child India', file: 'fund_a_child_india.webp', tone: 'solid' },
+  { name: 'Zyoin', file: 'zyoin.webp', tone: 'dark' },
+  { name: 'VTU', file: 'VTU-logo.webp', tone: 'solid' },
+  { name: 'PhonePe', file: 'phonepay.svg.webp', tone: 'dark' },
+  { name: 'ANZ', file: 'anz.webp', tone: 'solid' },
+  { name: 'Maruti Suzuki', file: 'Maruti-suzuki_logo_v1.svg.webp', tone: 'dark' },
+  { name: 'Capricot', file: 'capricot.webp', tone: 'solid' },
+  { name: 'Kotak Life', file: 'kotak_life.webp', tone: 'dark' },
+  { name: 'SPAN', file: 'span.webp', tone: 'solid' },
+  { name: 'RP Tech NVIDIA', file: 'RP-tech-Nvidia_Logo.webp', tone: 'dark' },
 ];
 
 const PARTNERS_ROW_2 = [
-  { name: 'CHRIST', file: 'christ.webp' },
-  { name: 'Aditya Birla Group', file: 'Aditya_Birla_Group_logo.webp' },
-  { name: 'Red Hat', file: 'redhat.webp' },
-  { name: 'Toyota', file: 'Toyota.webp' },
-  { name: 'Airtel', file: 'airtel.webp' },
-  { name: 'AMD', file: 'amd.webp' },
-  { name: 'ICICI Bank', file: 'icici bank.webp' },
-  { name: 'Nayara', file: 'nayara.webp' },
-  { name: 'SAIL', file: 'sail.webp' },
-  { name: 'Samsung', file: 'samsung.webp' },
+  { name: 'CHRIST', file: 'christ.webp', tone: 'light' },
+  { name: 'Aditya Birla Group', file: 'Aditya_Birla_Group_logo.webp', tone: 'solid' },
+  { name: 'Red Hat', file: 'redhat.webp', tone: 'light' },
+  { name: 'Toyota', file: 'Toyota.webp', tone: 'light' },
+  { name: 'Airtel', file: 'airtel.webp', tone: 'light' },
+  { name: 'AMD', file: 'amd.webp', tone: 'light' },
+  { name: 'ICICI Bank', file: 'icici bank.webp', tone: 'solid' },
+  { name: 'Nayara', file: 'nayara.webp', tone: 'solid' },
+  { name: 'SAIL', file: 'sail.webp', tone: 'dark' },
+  { name: 'Samsung', file: 'samsung.webp', tone: 'dark' },
 ];
 
 function renderPartnerCard(partner, isDuplicate = false) {
+  const src = encodeURI(`./images/${partner.file}`);
+  const toneClass = partner.tone === 'light'
+    ? 'partner-logo-light-ink'
+    : partner.tone === 'dark'
+      ? 'partner-logo-dark-ink'
+      : '';
   return `
-    <div class="partner-card" ${isDuplicate ? 'aria-hidden="true"' : ''} title="${escapeHtml(partner.name)}">
-      <span class="partner-wordmark" aria-label="${escapeHtml(partner.name)}">${escapeHtml(partner.name)}</span>
+    <div class="partner-card ${toneClass ? `card-${toneClass}` : ''}" ${isDuplicate ? 'aria-hidden="true"' : ''} title="${escapeHtml(partner.name)}">
+      <img
+        src="${src}"
+        alt="${isDuplicate ? '' : escapeHtml(partner.name)}"
+        loading="lazy"
+        class="partner-logo-img ${toneClass}"
+      />
     </div>
   `;
 }
