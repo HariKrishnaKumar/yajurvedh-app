@@ -1,4 +1,4 @@
-import { getSettings, updateSettings, getColorMode } from '../../settings.js';
+import { getSettings, updateSettings, getColorMode, isFilmGrainEnabled, setFilmGrain } from '../../settings.js';
 import { getUser, getInitials, clearUser } from '../../auth.js';
 import {
   getNotifications,
@@ -266,6 +266,16 @@ export function renderProfilePage(container) {
       <div class="yv-card list-group">
         <div class="list-row">
           <div style="display:flex;flex-direction:column;gap:2px;">
+            <span style="font-size:15px;font-weight:500;">Film grain</span>
+            <span style="font-size:12px;color:var(--muted);">Subtle animated analog texture across the interface</span>
+          </div>
+          <button id="toggle-film-grain" type="button" role="switch" aria-checked="${isFilmGrainEnabled()}" aria-label="Film grain" class="yv-switch focus-ring">
+            <span class="yv-switch-knob"></span>
+          </button>
+        </div>
+
+        <div class="list-row">
+          <div style="display:flex;flex-direction:column;gap:2px;">
             <span style="font-size:15px;font-weight:500;">Reduce motion</span>
             <span style="font-size:12px;color:var(--muted);">Disables tilt, magnetic pull, confetti, and intro video</span>
           </div>
@@ -447,6 +457,15 @@ export function renderProfilePage(container) {
       syncPreviewMeta();
       showToast(`Font: ${fontId}`);
     });
+  });
+
+  const grainBtn = container.querySelector('#toggle-film-grain');
+  grainBtn?.addEventListener('click', () => {
+    const next = !isFilmGrainEnabled();
+    grainBtn.setAttribute('aria-checked', String(next));
+    animateToggleSquash(grainBtn, next);
+    setFilmGrain(next);
+    showToast(next ? 'Film grain enabled' : 'Film grain disabled');
   });
 
   const reduceBtn = container.querySelector('#toggle-reduce-motion');

@@ -2662,6 +2662,245 @@ body.is-device-preview {
   }
 }
 
+/* PART 1 — Why Yajurvedh Sticky Deck Stack */
+.why-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+}
+.why-stack-item {
+  position: sticky;
+  top: calc(96px + (var(--stack-index, 0) * 12px));
+  z-index: calc(var(--stack-index, 0) + 1);
+}
+.why-stack-item .media-card {
+  transform-origin: center top;
+  will-change: transform;
+  box-shadow: var(--shadow-elevated);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .why-stack-item {
+    position: static !important;
+    top: auto !important;
+  }
+  .why-stack-item .media-card {
+    transform: none !important;
+  }
+}
+.reduce-motion .why-stack-item {
+  position: static !important;
+  top: auto !important;
+}
+.reduce-motion .why-stack-item .media-card {
+  transform: none !important;
+}
+
+/* PART 2 — Scroll Spy "Our Company" Section */
+.company-spy-section {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding-top: 12px;
+}
+.company-section-heading {
+  font-family: 'Poppins', var(--font-display);
+  font-weight: 600;
+  font-size: clamp(24px, 3.2vw, 30px);
+  color: var(--text);
+}
+.company-spy-layout {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.company-spy-nav {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 4px 2px 8px;
+  -webkit-overflow-scrolling: touch;
+}
+.company-spy-nav::-webkit-scrollbar {
+  display: none;
+}
+.company-spy-btn {
+  flex-shrink: 0;
+  padding: 8px 14px;
+  border-radius: var(--radius-pill);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--muted);
+  background: var(--card);
+  border: 1px solid var(--border-color);
+  white-space: nowrap;
+  transition: color 160ms ease-out, background-color 160ms ease-out, border-color 160ms ease-out;
+}
+.company-spy-btn:hover {
+  color: var(--text);
+  border-color: var(--gold-soft-border);
+}
+.company-spy-btn.is-active {
+  color: var(--on-gold);
+  background: var(--gold);
+  border-color: var(--gold);
+  font-weight: 600;
+}
+
+.company-spy-content {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  min-width: 0;
+}
+.company-spy-panel {
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.company-spy-media {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  max-height: 280px;
+  width: 100%;
+  overflow: hidden;
+  background: var(--surface-elevated);
+}
+.company-spy-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 30%;
+  display: block;
+}
+.company-spy-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(11, 15, 20, 0.12) 0%, rgba(11, 15, 20, 0.8) 100%);
+  pointer-events: none;
+}
+.company-spy-heading {
+  position: absolute;
+  left: 20px;
+  right: 20px;
+  bottom: 16px;
+  font-size: clamp(20px, 3vw, 26px);
+  font-weight: 700;
+  color: var(--photo-title);
+}
+.company-spy-body {
+  padding: var(--card-pad);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.company-spy-intro {
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--text);
+}
+.company-spy-copy {
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.company-spy-groups {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+}
+@media (min-width: 640px) {
+  .company-spy-groups {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+.company-spy-group {
+  padding: 14px 16px;
+  border-radius: var(--radius-input);
+  background: var(--surface-elevated);
+  border: 1px solid var(--border-color);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.company-spy-group-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--gold-text);
+  margin: 0;
+}
+
+@media (min-width: 1024px) {
+  .company-spy-layout {
+    display: grid;
+    grid-template-columns: 240px minmax(0, 1fr);
+    gap: 28px;
+    align-items: start;
+  }
+  .company-spy-nav {
+    position: sticky;
+    top: 96px;
+    flex-direction: column;
+    align-items: stretch;
+    overflow-x: visible;
+    padding: 0;
+    gap: 6px;
+  }
+  .company-spy-btn {
+    text-align: left;
+    border-radius: 12px;
+    padding: 11px 14px;
+    white-space: normal;
+  }
+  .company-spy-btn.is-active {
+    background: var(--gold-soft-bg);
+    color: var(--gold-text);
+    border-color: var(--gold);
+  }
+}
+
+/* PART 4 — Film Grain Full-Screen Overlay (above page content, below modals) */
+@keyframes film-grain-shift {
+  0%   { background-position: 0 0; }
+  25%  { background-position: -32px 18px; }
+  50%  { background-position: 24px -28px; }
+  75%  { background-position: -18px -20px; }
+  100% { background-position: 36px 26px; }
+}
+
+body.film-grain-on::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 65;
+  pointer-events: none;
+  opacity: 0.06;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+  animation: film-grain-shift 480ms steps(4, end) infinite;
+}
+[data-theme="light"] body.film-grain-on::after,
+html[data-theme="light"].film-grain-on body::after {
+  opacity: 0.04;
+}
+body.film-grain-paused::after {
+  animation-play-state: paused !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  body.film-grain-on::after {
+    animation: none !important;
+  }
+}
+.reduce-motion body.film-grain-on::after {
+  animation: none !important;
+}
+
 /* Reduced Motion */
 @media (prefers-reduced-motion: reduce) {
   .magic-shimmer-card::before, .skeleton { animation: none !important; }

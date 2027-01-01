@@ -1,4 +1,4 @@
-import { applySettingsToDom, getSettings, setColorMode } from './settings.js';
+import { applySettingsToDom, getSettings, setColorMode, initFilmGrainVisibility } from './settings.js';
 import { getUser } from './auth.js';
 import { applyFontFamily } from './ui/fonts.js';
 import { registerRoute, startRouter, setActiveCleanup, renderCurrentRoute } from './router.js';
@@ -45,8 +45,9 @@ function mountAuth(renderer) {
   return cleanup;
 }
 
-// 1. Apply persisted appearance, safe-area fallbacks, light/dark polarity, and PWA install listener
+// 1. Apply persisted appearance, film grain visibility listener, safe-area fallbacks, light/dark polarity, and PWA install listener
 applySettingsToDom();
+initFilmGrainVisibility();
 applyFontFamily(getSettings().fontFamily);
 initSafeArea();
 initInstallPrompt();

@@ -11,6 +11,200 @@ import {
   staggerEntrance,
 } from '../../motion/index.js';
 
+const COMPANY_SECTIONS = [
+  {
+    id: 'company-edge',
+    label: 'Edge',
+    title: 'The Yajurvedh Edge',
+    image: './images/company/company-problem-solving.webp',
+    alt: 'Balanced colorful puzzle cube representing strategic problem solving',
+    intro: 'Built on three core pillars that align domain insight, talent readiness, and business execution.',
+    groups: COMPANY.edge.map((p) => ({
+      heading: p.title,
+      bullets: p.items,
+    })),
+  },
+  {
+    id: 'company-about',
+    label: 'About',
+    title: 'About Yajurvedh',
+    image: './images/company/company-core-values.webp',
+    alt: 'Wooden letters spelling Core Values arranged on a textured surface',
+    intro: COMPANY.about,
+    highlight: 'Credence · Precision · Delivery',
+    copy: COMPANY.coreLine,
+    groups: [
+      {
+        heading: 'Credence',
+        bullets: ['Built-to-last, values-driven HR enterprise', 'Trusted IIT IIM alumni leadership'],
+      },
+      {
+        heading: 'Precision',
+        bullets: ['Role-aligned talent mapping', 'Structured vetting and readiness benchmarks'],
+      },
+      {
+        heading: 'Delivery',
+        bullets: ['Agile execution model', COMPANY.approach],
+      },
+    ],
+  },
+  {
+    id: 'company-programs',
+    label: 'Programs Offered',
+    title: 'Programs Offered',
+    image: './images/company/company-analytics.webp',
+    alt: 'Flat-lay of calculator, charts on phone, magnifying glass, and clock on dark surface',
+    intro: 'Eight structured programs engineered to accelerate career readiness and leadership transition.',
+    groups: COMPANY.programs.map((p) => ({ heading: p.title, bullets: p.bullets })),
+  },
+  {
+    id: 'company-why',
+    label: 'Why Yajurvedh',
+    title: 'Why Yajurvedh',
+    image: './images/company/company-interview.webp',
+    alt: 'Two professionals having a focused interview conversation in a modern office',
+    intro: 'Eight high-impact touchpoints connecting learners directly with employers, CEOs, and real projects.',
+    groups: COMPANY.services.map((s) => ({ heading: s.title, bullets: s.bullets })),
+  },
+  {
+    id: 'company-ai',
+    label: 'AI Enables Enterprise Solutions',
+    title: 'AI Enables Enterprise Solutions',
+    image: './images/company/company-analytics.webp',
+    alt: 'Data analytics and chart workstation illustrating enterprise AI frameworks',
+    intro: 'The Yaju series powers enterprise data, Microsoft Fabric migration, edge AI, and compliance.',
+    groups: COMPANY.aiSolutions.map((a) => ({
+      heading: a.title.replace(/^Yaju-/, 'Yaju \u2013 '),
+      bullets: [a.summary],
+    })),
+  },
+  {
+    id: 'company-contact',
+    label: 'Contact',
+    title: 'Contact Yajurvedh',
+    image: './images/company/company-interview.webp',
+    alt: 'Modern office meeting representing direct partnership with Yajurvedh',
+    intro: 'Connect with our Bangalore team for campus programs, recruitment mandates, or AI solutions.',
+    groups: [
+      {
+        heading: 'Reach us directly',
+        bullets: [COMPANY.contact.email, COMPANY.contact.phone, COMPANY.contact.address],
+      },
+    ],
+  },
+];
+
+function attachStickyStackScale(stackEl) {
+  if (!stackEl || isReducedMotion()) return () => {};
+  const wrappers = Array.from(stackEl.querySelectorAll('.why-stack-item'));
+  if (wrappers.length < 2) return () => {};
+
+  let rafId = null;
+
+  const update = () => {
+    rafId = null;
+    if (isReducedMotion()) {
+      wrappers.forEach((w) => {
+        const card = w.querySelector('.media-card');
+        if (card) card.style.transform = '';
+      });
+      return;
+    }
+
+    for (let i = 0; i < wrappers.length - 1; i++) {
+      const cur = wrappers[i];
+      const next = wrappers[i + 1];
+      const card = cur.querySelector('.media-card');
+      if (!card) continue;
+
+      const curRect = cur.getBoundingClientRect();
+      const nextRect = next.getBoundingClientRect();
+      const height = Math.max(1, curRect.height);
+
+      // As `next` moves up over `cur`, scale `cur` smoothly from 1 -> 0.96 over cur's height
+      const overlap = Math.max(0, Math.min(height, curRect.bottom - nextRect.top));
+      const progress = overlap / height;
+      const scale = 1 - progress * 0.04;
+      card.style.transform = `scale(${scale.toFixed(4)})`;
+    }
+  };
+
+  const onScroll = () => {
+    if (rafId !== null) return;
+    rafId = requestAnimationFrame(update);
+  };
+
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+  update();
+
+  return () => {
+    window.removeEventListener('scroll', onScroll);
+    window.removeEventListener('resize', onScroll);
+    if (rafId !== null) cancelAnimationFrame(rafId);
+    wrappers.forEach((w) => {
+      const card = w.querySelector('.media-card');
+      if (card) card.style.transform = '';
+    });
+  };
+}
+
+function attachCompanyScrollSpy(container) {
+  const navLinks = Array.from(container.querySelectorAll('[data-spy-target]'));
+  const sections = Array.from(container.querySelectorAll('.company-spy-panel'));
+  const pillNav = container.querySelector('.company-spy-nav');
+  if (!navLinks.length || !sections.length) return () => {};
+
+  const setActiveSpy = (id) => {
+    navLinks.forEach((btn) => {
+      const active = btn.getAttribute('data-spy-target') === id;
+      btn.classList.toggle('is-active', active);
+      btn.setAttribute('aria-current', active ? 'true' : 'false');
+      if (active && pillNav && window.innerWidth < 1024) {
+        const left = btn.offsetLeft - (pillNav.clientWidth - btn.clientWidth) / 2;
+        pillNav.scrollTo({ left: Math.max(0, left), behavior: isReducedMotion() ? 'auto' : 'smooth' });
+      }
+    });
+  };
+
+  // Click to smoothly scroll section heading into centered view
+  navLinks.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const targetId = btn.getAttribute('data-spy-target');
+      const target = container.querySelector(`#${targetId}`);
+      if (!target) return;
+      setActiveSpy(targetId);
+      const heading = target.querySelector('.company-spy-heading') || target;
+      heading.scrollIntoView({
+        behavior: isReducedMotion() ? 'auto' : 'smooth',
+        block: 'center',
+      });
+    });
+  });
+
+  if (typeof IntersectionObserver === 'undefined') {
+    setActiveSpy(sections[0].id);
+    return () => {};
+  }
+
+  const observer = new IntersectionObserver(
+    (entries) => {
+      const visible = entries.filter((e) => e.isIntersecting);
+      if (visible.length > 0) {
+        // Prefer the topmost intersecting panel
+        visible.sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+        setActiveSpy(visible[0].target.id);
+      }
+    },
+    { rootMargin: '-40% 0px -55% 0px', threshold: 0 }
+  );
+
+  sections.forEach((sec) => observer.observe(sec));
+  setActiveSpy(sections[0].id);
+
+  return () => observer.disconnect();
+}
+
 export function renderHomePage(container) {
   const showVideo = !isReducedMotion();
 
@@ -41,21 +235,79 @@ export function renderHomePage(container) {
     )
     .join('');
 
-  const whyHtml = COMPANY.services
-    .map((item) =>
-      renderUnifiedCard({
-        id: item.id,
-        photo: item.photo,
-        alt: item.alt,
-        title: item.title,
-        tag: item.tag,
-        icon: item.icon,
-        bullets: item.bullets,
-        kind: 'why-yajurvedh',
-        actionHtml: `<a href="#/services" class="focus-ring" style="display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--gold-text);"><span>Explore</span>${Icon.render('arrowRight', { size: 16, active: true })}</a>`,
-      })
+  // PART 1 — Sticky Stack for "Why Yajurvedh" (8 cards, position: sticky; top: calc(96px + index * 12px))
+  const whyStackHtml = COMPANY.services
+    .map(
+      (item, index) => `
+      <div class="why-stack-item" style="--stack-index:${index};">
+        ${renderUnifiedCard({
+          id: item.id,
+          photo: item.photo,
+          alt: item.alt,
+          title: item.title,
+          tag: item.tag,
+          icon: item.icon,
+          bullets: item.bullets,
+          kind: 'why-yajurvedh',
+          tilt: false,
+          actionHtml: `<a href="#/services" class="focus-ring" style="display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--gold-text);"><span>Explore</span>${Icon.render('arrowRight', { size: 16, active: true })}</a>`,
+        })}
+      </div>`
     )
     .join('');
+
+  // PART 2 — Scroll Spy "Our Company" section directly after "Why Yajurvedh"
+  const spyNavHtml = COMPANY_SECTIONS.map(
+    (sec, idx) => `
+      <button
+        type="button"
+        class="company-spy-btn focus-ring ${idx === 0 ? 'is-active' : ''}"
+        data-spy-target="${sec.id}"
+        aria-current="${idx === 0 ? 'true' : 'false'}"
+      >
+        ${escapeHtml(sec.label)}
+      </button>`
+  ).join('');
+
+  const spyPanelsHtml = COMPANY_SECTIONS.map(
+    (sec) => `
+      <article id="${sec.id}" class="yv-card company-spy-panel">
+        <div class="company-spy-media">
+          <img
+            src="${sec.image}"
+            alt="${escapeHtml(sec.alt)}"
+            width="1600"
+            height="1067"
+            loading="lazy"
+            class="company-spy-img"
+          />
+          <div class="company-spy-scrim" aria-hidden="true"></div>
+          <h3 class="company-spy-heading font-display">${escapeHtml(sec.title)}</h3>
+        </div>
+        <div class="company-spy-body">
+          ${sec.highlight ? `<span class="badge-outline-gold" style="align-self:flex-start;">${escapeHtml(sec.highlight)}</span>` : ''}
+          <p class="company-spy-intro">${escapeHtml(sec.intro)}</p>
+          ${sec.copy ? `<p class="company-spy-copy">${escapeHtml(sec.copy)}</p>` : ''}
+          <div class="company-spy-groups">
+            ${sec.groups
+              .map(
+                (g) => `
+              <div class="company-spy-group">
+                <h4 class="company-spy-group-title">${escapeHtml(g.heading)}</h4>
+                <ul class="bullet-list">
+                  ${g.bullets
+                    .map(
+                      (b) => `<li class="bullet-item"><span class="bullet-dot" aria-hidden="true"></span><span>${escapeHtml(b)}</span></li>`
+                    )
+                    .join('')}
+                </ul>
+              </div>`
+              )
+              .join('')}
+          </div>
+        </div>
+      </article>`
+  ).join('');
 
   container.innerHTML = `
     <!-- Hero Card (3D perspective + Two.js particles + optional Manim video) -->
@@ -115,17 +367,36 @@ export function renderHomePage(container) {
       </div>
     </section>
 
-    <!-- Why Yajurvedh Highlights (8 offerings) -->
-    <section aria-label="Why Yajurvedh" style="display:flex;flex-direction:column;gap:16px;">
+    <!-- PART 1 — Why Yajurvedh Sticky Deck Stack -->
+    <section id="why-yajurvedh-section" aria-label="Why Yajurvedh" style="display:flex;flex-direction:column;gap:16px;">
       <div class="section-head">
         <div>
           <h2 class="section-title">Why Yajurvedh</h2>
-          <p style="font-size:14px;color:var(--muted);margin-top:2px;">8 high-impact offerings for talent and enterprise readiness.</p>
+          <p style="font-size:14px;color:var(--muted);margin-top:2px;">Scroll through all 8 high-impact offerings for talent and enterprise readiness.</p>
         </div>
         <a href="#/services" class="focus-ring" style="font-size:13px;font-weight:600;color:var(--gold-text);">View Programs &amp; Yaju AI</a>
       </div>
-      <div class="cards-grid-auto">
-        ${whyHtml}
+      <div class="why-stack" id="why-yajurvedh-stack">
+        ${whyStackHtml}
+      </div>
+    </section>
+
+    <!-- PART 2 — Scroll Spy "Our Company" Section -->
+    <section id="our-company-section" aria-labelledby="our-company-heading" class="company-spy-section">
+      <div class="section-head">
+        <div>
+          <h2 id="our-company-heading" class="company-section-heading">Our Company</h2>
+          <p style="font-size:14px;color:var(--muted);margin-top:2px;">Credence, Precision, and Delivery across every engagement.</p>
+        </div>
+      </div>
+
+      <div class="company-spy-layout">
+        <nav class="company-spy-nav" aria-label="Our Company sections">
+          ${spyNavHtml}
+        </nav>
+        <div class="company-spy-content">
+          ${spyPanelsHtml}
+        </div>
       </div>
     </section>
 
@@ -171,6 +442,8 @@ export function renderHomePage(container) {
     else detachParticles = fn || (() => {});
   });
   const detachTilt = attachVelocityTilt(container.querySelectorAll('.tilt-card'));
+  const detachStack = attachStickyStackScale(container.querySelector('#why-yajurvedh-stack'));
+  const detachSpy = attachCompanyScrollSpy(container);
 
   return () => {
     disposed = true;
@@ -179,5 +452,7 @@ export function renderHomePage(container) {
     detachHero();
     detachParticles();
     detachTilt();
+    detachStack();
+    detachSpy();
   };
 }

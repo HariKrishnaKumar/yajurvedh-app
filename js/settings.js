@@ -1,5 +1,6 @@
 const STORAGE_KEY = 'yv:appearance';
 const THEME_KEY = 'yv:theme';
+const FILM_GRAIN_KEY = 'yv:filmGrain';
 
 const DEFAULTS = {
   theme: 'modern',       // 'classic' | 'modern' | 'minimal' (geometry style)
@@ -11,6 +12,7 @@ const DEFAULTS = {
 
 let current = load();
 let colorMode = loadColorMode(); // 'dark' | 'light'
+let filmGrain = loadFilmGrain(); // boolean, default false
 const listeners = new Set();
 const themeListeners = new Set();
 let manifestBlobUrl = null;
@@ -44,6 +46,14 @@ function loadColorMode() {
     return window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
   }
   return 'dark';
+}
+
+function loadFilmGrain() {
+  try {
+    return localStorage.getItem(FILM_GRAIN_KEY) === 'true';
+  } catch {
+    return false;
+  }
 }
 
 function save() {
@@ -142,6 +152,37 @@ export function applyColorModeToDom() {
   }
 }
 
+export function isFilmGrainEnabled() {
+  return Boolean(filmGrain);
+}
+
+export function setFilmGrain(enabled) {
+  filmGrain = Boolean(enabled);
+  try {
+    localStorage.setItem(FILM_GRAIN_KEY, String(filmGrain));
+  } catch {
+    // ignore
+  }
+  applyFilmGrainToDom();
+  return filmGrain;
+}
+
+export function applyFilmGrainToDom() {
+  if (typeof document === 'undefined') return;
+  const root = document.documentElement;
+  document.body?.classList.toggle('film-grain-on', filmGrain);
+  root.classList.toggle('film-grain-on', filmGrain);
+  document.body?.classList.toggle('film-grain-paused', document.visibilityState === 'hidden');
+}
+
+export function initFilmGrainVisibility() {
+  if (typeof document === 'undefined') return;
+  applyFilmGrainToDom();
+  document.addEventListener('visibilitychange', () => {
+    document.body?.classList.toggle('film-grain-paused', document.visibilityState === 'hidden');
+  });
+}
+
 export function applySettingsToDom() {
   const root = document.documentElement;
   // Separate style geometry from color mode so [data-theme="light"] / :root handle polarity cleanly
@@ -149,4 +190,5 @@ export function applySettingsToDom() {
   root.classList.toggle('reduce-motion', current.reduceMotion);
   root.classList.toggle('compact-layout', current.compact);
   applyColorModeToDom();
+  applyFilmGrainToDom();
 }

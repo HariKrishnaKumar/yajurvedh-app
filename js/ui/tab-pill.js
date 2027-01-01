@@ -1,19 +1,22 @@
 /**
- * Tab Pill — Shared-layout sliding gold pill component.
- * Position (`translateX`) and size (`width`) animate independently with symmetric
- * springs (stiffness 380, damping 32) so left-to-right and right-to-left motion
- * are mathematically identical and the pill never collapses mid-flight.
- *
- * No scaleX stretching; uses `transform-origin: center` and real pixel `width`.
+ * Tab Pill — ColorOS-style liquid glide shared-layout pill component.
+ * - Spring: stiffness 320, damping 28 (motion package)
+ * - Stretch along travel direction: width grows up to 18% at peak speed as the
+ *   leading edge arrives first and the trailing edge follows, symmetrically in
+ *   both left-to-right and right-to-left directions.
+ * - Active icon bounces up 2px when the pill lands and returns over 180ms.
+ * - Reduced motion: jumps cleanly with a 120ms opacity fade, no stretch/bounce.
  */
 import { animate as motionAnimate, spring as motionSpring } from 'motion';
 import { isReducedMotion } from '../settings.js';
 
 export const TAB_PILL_TOKENS = {
-  move: { stiffness: 380, damping: 32 },
+  move: { stiffness: 320, damping: 28 },
+  stretchRatio: 0.18,
   fadeMs: 120,
   pressScale: 0.94,
-  popScale: 1.08,
+  bounceMs: 180,
+  bounceY: -2,
   padXMobile: 12,
 };
 
@@ -32,28 +35,25 @@ export function createTabPill({
   pillEl.setAttribute('aria-hidden', 'true');
   pillEl.style.transformOrigin = 'center';
 
-  let curX = 0;     // current left translateX (px)
-  let curW = 0;     // current pill width (px)
+  let curX = 0;
+  let curW = 0;
   let curIdx = -1;
-  let ctrlX = null;
-  let ctrlW = null;
+  let ctrlMove = null;
   let fadeCtrl = null;
   let hasPlaced = false;
 
   const getItems = () => Array.from(navEl.querySelectorAll(itemSelector));
 
   const stopSprings = () => {
-    try { ctrlX?.stop?.(); } catch {}
-    try { ctrlW?.stop?.(); } catch {}
+    try { ctrlMove?.stop?.(); } catch {}
     try { fadeCtrl?.stop?.(); } catch {}
-    ctrlX = null;
-    ctrlW = null;
+    ctrlMove = null;
     fadeCtrl = null;
   };
 
-  const paint = () => {
-    pillEl.style.transform = `translate3d(${curX.toFixed(2)}px, 0, 0)`;
-    pillEl.style.width = `${Math.max(0, curW).toFixed(2)}px`;
+  const paint = (x = curX, w = curW) => {
+    pillEl.style.transform = `translate3d(${x.toFixed(2)}px, 0, 0)`;
+    pillEl.style.width = `${Math.max(0, w).toFixed(2)}px`;
   };
 
   const measureItem = (item) => {
@@ -78,6 +78,16 @@ export function createTabPill({
     });
   };
 
+  const bounceActiveIcon = (item) => {
+    const iconEl = getIconEl(item);
+    if (!iconEl || isReducedMotion()) return;
+    motionAnimate(
+      iconEl,
+      { transform: ['translateY(0px)', `translateY(${TAB_PILL_TOKENS.bounceY}px)`, 'translateY(0px)'] },
+      { duration: TAB_PILL_TOKENS.bounceMs / 1000, ease: [0.22, 1, 0.36, 1] }
+    );
+  };
+
   const setActive = (route, { immediate = false } = {}) => {
     const items = getItems();
     const idx = items.findIndex((el) => el.getAttribute('data-nav-route') === route);
@@ -92,6 +102,7 @@ export function createTabPill({
     }
 
     const snap = immediate || !hasPlaced || curIdx === -1;
+    const movingRight = idx >= curIdx;
     curIdx = idx;
     hasPlaced = true;
 
@@ -106,51 +117,54 @@ export function createTabPill({
       return;
     }
 
-    // Reduced motion: jump cleanly with a 120ms opacity fade
+    // Reduced motion: jump cleanly with a 120ms opacity fade (no stretch, no bounce)
     if (isReducedMotion()) {
       curX = bounds.x;
       curW = bounds.width;
       paint();
       fadeCtrl = motionAnimate(
         pillEl,
-        { opacity: [0.3, 1] },
+        { opacity: [0.25, 1] },
         { duration: TAB_PILL_TOKENS.fadeMs / 1000, ease: 'ease-out' }
       );
       return;
     }
 
-    // Independent symmetric springs for position (translateX) and size (width)
+    // Symmetric ColorOS liquid glide: spring (320/28) + up to 18% directional stretch
+    const startX = curX;
+    const startW = curW;
+    const endX = bounds.x;
+    const endW = bounds.width;
+    const maxStretch = Math.min(startW, endW) * TAB_PILL_TOKENS.stretchRatio;
     const { stiffness, damping } = TAB_PILL_TOKENS.move;
 
-    ctrlX = motionAnimate(curX, bounds.x, {
+    ctrlMove = motionAnimate(0, 1, {
       type: motionSpring,
       stiffness,
       damping,
-      onUpdate: (v) => {
-        curX = v;
-        paint();
+      onUpdate: (rawP) => {
+        const clampedP = Math.max(0, Math.min(1, rawP));
+        // Smooth bell curve peaking at 1.0 mid-flight -> exact 18% max stretch
+        const stretch = Math.sin(clampedP * Math.PI) * maxStretch;
+        const baseX = startX + (endX - startX) * rawP;
+        const baseW = startW + (endW - startW) * rawP;
+        // Bias stretch along direction of travel so leading edge arrives first
+        const x = movingRight
+          ? baseX - stretch * 0.25
+          : baseX - stretch * 0.75;
+        const w = baseW + stretch;
+        curX = x;
+        curW = w;
+        paint(x, w);
       },
     });
 
-    ctrlW = motionAnimate(curW, bounds.width, {
-      type: motionSpring,
-      stiffness,
-      damping,
-      onUpdate: (v) => {
-        curW = v;
-        paint();
-      },
+    Promise.resolve(ctrlMove?.finished).then(() => {
+      curX = endX;
+      curW = endW;
+      paint(endX, endW);
+      bounceActiveIcon(item);
     });
-
-    // Active icon pop: 1.0 -> 1.08 -> 1.0
-    const iconEl = getIconEl(item);
-    if (iconEl) {
-      motionAnimate(
-        iconEl,
-        { transform: ['scale(1)', `scale(${TAB_PILL_TOKENS.popScale})`, 'scale(1)'] },
-        { duration: 0.34, ease: [0.2, 0, 0, 1] }
-      );
-    }
   };
 
   // Keyboard navigation: ArrowLeft / ArrowRight move focus; Enter activates naturally on <a>
