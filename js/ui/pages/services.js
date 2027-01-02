@@ -4,7 +4,7 @@ import { Icon } from '../icons.js';
 import { renderUnifiedCard } from '../cards.js';
 import { bindMediaHandlers, escapeAttr } from '../media.js';
 import { openServiceDetail, closeActiveServiceDetail } from '../service-detail.js';
-import { attachMomentumAndRubberBand } from '../scroll-physics.js';
+import { attachVerticalRubberBand } from '../scroll-physics.js';
 import { attachVelocityTilt, staggerEntrance } from '../../motion/index.js';
 
 function formatYajuTitle(title) {
@@ -185,7 +185,7 @@ export function renderServicesPage(container) {
   bindMediaHandlers(container);
   staggerEntrance(container.querySelectorAll('.media-card'), 25);
   const detachTilt = attachVelocityTilt(container.querySelectorAll('.tilt-card'));
-  const detachPhysics = attachMomentumAndRubberBand(container, '.media-card');
+  const detachPhysics = attachVerticalRubberBand(container);
 
   container.querySelectorAll('[data-open-detail]').forEach((btn) => {
     btn.addEventListener('click', (e) => {

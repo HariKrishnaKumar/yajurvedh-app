@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'yajurvedh-v3.5.0';
+const CACHE_VERSION = 'yajurvedh-v3.6.0';
 const STATIC_CACHE = `${CACHE_VERSION}-static`;
 const RUNTIME_CACHE = `${CACHE_VERSION}-runtime`;
 
