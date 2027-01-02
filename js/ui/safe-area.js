@@ -31,6 +31,7 @@ export function applySafeAreaFallbacks() {
   const root = document.documentElement;
   const params = new URLSearchParams(window.location.search);
   const previewSafeTop = params.has('safeTop') ? parseFloat(params.get('safeTop')) : NaN;
+  const previewCutoutW = params.has('cutoutW') ? parseFloat(params.get('cutoutW')) : NaN;
 
   const envTop = measureEnvInset('safe-area-inset-top');
   const envLeft = measureEnvInset('safe-area-inset-left');
@@ -48,6 +49,9 @@ export function applySafeAreaFallbacks() {
   root.style.setProperty('--safe-top-fallback', `${Math.round(fallbackTop)}px`);
   root.style.setProperty('--cutout-extra-left', envLeft > 0 ? '16px' : '0px');
   root.style.setProperty('--cutout-extra-right', envRight > 0 ? '16px' : '0px');
+  if (!Number.isNaN(previewCutoutW) && previewCutoutW >= 0) {
+    root.style.setProperty('--camera-cutout-width', `${Math.round(previewCutoutW)}px`);
+  }
 }
 
 export function initSafeArea() {
@@ -58,6 +62,9 @@ export function initSafeArea() {
   window.addEventListener('message', (e) => {
     if (e.data && e.data.type === 'yv:safeTop' && typeof e.data.safeTop === 'number') {
       document.documentElement.style.setProperty('--safe-top-fallback', `${Math.max(0, Math.round(e.data.safeTop))}px`);
+    }
+    if (e.data && e.data.type === 'yv:cutout' && typeof e.data.cutoutW === 'number') {
+      document.documentElement.style.setProperty('--camera-cutout-width', `${Math.max(0, Math.round(e.data.cutoutW))}px`);
     }
   });
 }

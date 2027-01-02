@@ -22,7 +22,8 @@ function buildIframeSrc(device) {
     ? window.location.hash
     : '#/';
   const safeTop = typeof device?.safeTop === 'number' ? device.safeTop : (device?.kind === 'tablet' ? 24 : 34);
-  return `${PREVIEW_IFRAME_URL}&safeTop=${safeTop}${hash}`;
+  const cutoutW = typeof device?.cutoutW === 'number' ? device.cutoutW : (device?.kind === 'tablet' ? 0 : 34);
+  return `${PREVIEW_IFRAME_URL}&safeTop=${safeTop}&cutoutW=${cutoutW}${hash}`;
 }
 
 export function mountDevicePreview(appRoot) {
@@ -212,8 +213,10 @@ export function mountDevicePreview(appRoot) {
       slot.iframe.style.height = `${device.height}px`;
       slot.iframe.title = `${device.name} preview (${device.width}×${device.height})`;
       const safeTop = typeof device.safeTop === 'number' ? device.safeTop : (device.kind === 'tablet' ? 24 : 34);
+      const cutoutW = typeof device.cutoutW === 'number' ? device.cutoutW : (device.kind === 'tablet' ? 0 : 34);
       try {
         slot.iframe.contentWindow?.postMessage({ type: 'yv:safeTop', safeTop }, '*');
+        slot.iframe.contentWindow?.postMessage({ type: 'yv:cutout', cutoutW }, '*');
       } catch {
         // ignore cross-timing errors before iframe loads
       }
