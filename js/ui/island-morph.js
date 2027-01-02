@@ -7,7 +7,10 @@ import { escapeHtml } from './media.js';
 const ISLAND_SPRING = { type: motionSpring, stiffness: 340, damping: 30 };
 const AUTO_DISMISS_MS = 5000;
 const INITIAL_EXPAND_DELAY_MS = 160;
-const OLD_WING_PAIR_PX = 60; // Previous two 30px wings combined
+const SIDE_GAP_PX = 10; // exact equal spacing between camera edge and tick/logo on both sides
+const ICON_PX = 16;
+const OUTER_PAD_PX = 10;
+const BORDER_PAIR_PX = 2; // 1px left + 1px right border (border-box)
 
 let islandEl = null;
 let autoHideTimer = null;
@@ -40,39 +43,85 @@ function getSafeTopPx() {
   return val;
 }
 
-function getCutoutGapPx() {
+function readCssPxVar(name) {
+  const raw = getComputedStyle(document.documentElement).getPropertyValue(name);
+  const val = parseFloat(raw);
+  return !Number.isNaN(val) && val >= 0 ? Math.round(val) : null;
+}
+
+function hasCameraCutout(safeTop) {
   const params = new URLSearchParams(window.location.search);
-  const paramVal = params.has('cutoutW') ? parseFloat(params.get('cutoutW')) : NaN;
-  if (!Number.isNaN(paramVal) && paramVal >= 0) return Math.round(paramVal);
-  const cssVal = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--camera-cutout-width'));
-  if (!Number.isNaN(cssVal) && cssVal >= 0) return Math.round(cssVal);
+  if (params.has('hasCutout')) return params.get('hasCutout') !== '0';
+  if (document.documentElement.dataset.hasCutout === 'false') return false;
+  if (document.documentElement.dataset.hasCutout === 'true') return true;
   const ua = (typeof navigator !== 'undefined' && navigator.userAgent) || '';
-  if (/iPhone|iPod/i.test(ua)) return 126; // Dynamic Island default
-  return 34; // Android punch-hole default
+  if (/iPhone|iPod/i.test(ua)) {
+    // iPhone SE 3 / SE 2 / non-notch iPhones have safeTop <= 24 (20px status bar, 375×667)
+    if (safeTop <= 24) return false;
+    const sw = Math.min(window.screen?.width || 999, window.innerWidth || 999);
+    const sh = Math.max(window.screen?.height || 999, window.innerHeight || 999);
+    if (sw <= 375 && sh <= 667) return false;
+  }
+  return true;
+}
+
+function getCutoutSpec(safeTop) {
+  const params = new URLSearchParams(window.location.search);
+  const pW = params.has('cutoutW') ? parseFloat(params.get('cutoutW')) : NaN;
+  const pTop = params.has('cutoutTop') ? parseFloat(params.get('cutoutTop')) : NaN;
+  const pH = params.has('cutoutH') ? parseFloat(params.get('cutoutH')) : NaN;
+
+  const cssW = readCssPxVar('--camera-cutout-width');
+  const cssTop = readCssPxVar('--camera-cutout-top');
+  const cssH = readCssPxVar('--camera-cutout-height');
+
+  const ua = (typeof navigator !== 'undefined' && navigator.userAgent) || '';
+  const isIos = /iPhone|iPod/i.test(ua);
+
+  let defW = 22;
+  let defTop = safeTop > 38 ? Math.round((safeTop - 22) / 2) : 8;
+  let defH = 22;
+
+  if (isIos) {
+    if (safeTop >= 54) {
+      // Dynamic Island (iPhone 17 / 17 Pro Max, real hardware top 11px, height 37px, width 126px)
+      defW = 126;
+      defTop = 11;
+      defH = 37;
+    } else {
+      // Notch (iPhone 17e, real hardware top 0px, height 34px, width 164px)
+      defW = 164;
+      defTop = 0;
+      defH = 34;
+    }
+  }
+
+  return {
+    cutoutW: !Number.isNaN(pW) && pW >= 0 ? Math.round(pW) : (cssW ?? defW),
+    cutoutTop: !Number.isNaN(pTop) && pTop >= 0 ? Math.round(pTop) : (cssTop ?? defTop),
+    cutoutH: !Number.isNaN(pH) && pH >= 0 ? Math.round(pH) : (cssH ?? defH),
+  };
 }
 
 function getCameraGeometry() {
   const vw = window.innerWidth || 390;
   const safeTop = getSafeTopPx();
-  const cutoutW = getCutoutGapPx();
+  const { cutoutW, cutoutTop, cutoutH } = getCutoutSpec(safeTop);
 
-  const pillH = Math.round(Math.max(20, Math.min(28, safeTop > 0 ? safeTop : 26)));
-  const pillTop = Math.round(Math.max(0, (safeTop - pillH) / 2) * 10) / 10;
+  // Pill matches the exact top edge and height of the island/notch/punch-hole on that model
+  const pillH = Math.max(22, cutoutH);
+  const pillTop = cutoutTop;
 
-  // About 40% wider than the previous pill (cutoutW + 60px), capped so status bar
-  // icons on both sides of the camera stay completely unobstructed (>= 76px each side).
-  const prevWidth = cutoutW + OLD_WING_PAIR_PX;
-  const targetWidth = Math.round(prevWidth * 1.4);
-  const maxSafeWidth = Math.max(cutoutW + 64, vw - 152);
-  const pillW = Math.round(Math.min(targetWidth, maxSafeWidth));
+  // Exact symmetric layout: padL(10) + tick(16) + gapL(10) + cutoutW + gapR(10) + logo(16) + padR(10) + border(2)
+  const pillW = OUTER_PAD_PX + ICON_PX + SIDE_GAP_PX + cutoutW + SIDE_GAP_PX + ICON_PX + OUTER_PAD_PX + BORDER_PAIR_PX;
 
   // Expanded card: about 85% of screen width, positioned under the status bar.
   const cardW = Math.round(vw * 0.85);
-  const cardTop = Math.round(Math.max(safeTop, 12) + 8);
+  const cardTop = Math.round(Math.max(safeTop, pillTop + pillH, 12) + 8);
   const cardRadius = 24;
   const pillRadius = 999;
 
-  return { vw, safeTop, cutoutW, pillW, pillH, pillTop, pillRadius, cardW, cardTop, cardRadius };
+  return { vw, safeTop, cutoutW, pillW, pillH, pillTop, pillRadius, sideGap: SIDE_GAP_PX, cardW, cardTop, cardRadius };
 }
 
 function measureCardHeight(el, cardW) {
@@ -216,9 +265,29 @@ function applyDockedStyle(el, geom) {
   el.style.top = `${geom.pillTop}px`;
   el.style.borderRadius = `${geom.pillRadius}px`;
   el.style.setProperty('--cutout-gap', `${geom.cutoutW}px`);
+  el.style.setProperty('--camera-side-gap', `${geom.sideGap}px`);
   el.setAttribute('data-pill-width', String(geom.pillW));
+  el.setAttribute('data-pill-top', String(geom.pillTop));
+  el.setAttribute('data-pill-height', String(geom.pillH));
+  el.setAttribute('data-side-gap', String(geom.sideGap));
   el.setAttribute('data-safe-top', String(Math.round(geom.safeTop)));
   el.setAttribute('data-cutout-gap', String(geom.cutoutW));
+}
+
+function resetIdleTimer() {
+  if (camTimer) {
+    window.clearTimeout(camTimer);
+    camTimer = null;
+  }
+  const token = camOpToken;
+  camTimer = window.setTimeout(() => {
+    if (token !== camOpToken || !camEl) return;
+    if (camState === 'expanded') {
+      collapseCameraCard({ autoDismiss: true });
+    } else if (camState === 'docked') {
+      fadeOutAndRemovePill(token);
+    }
+  }, AUTO_DISMISS_MS);
 }
 
 function fadeOutAndRemovePill(token) {
@@ -284,6 +353,7 @@ function collapseCameraCard({ autoDismiss = false } = {}) {
         el.style.opacity = '1';
         camState = 'docked';
         setDockedA11y(el, camBooking?.course);
+        resetIdleTimer(); // docked pill also disappears after 5s idle
         try { el.focus({ preventScroll: true }); } catch {}
       })
       .catch(() => {});
@@ -332,6 +402,7 @@ function collapseCameraCard({ autoDismiss = false } = {}) {
       } else {
         camState = 'docked';
         setDockedA11y(el, camBooking?.course);
+        resetIdleTimer(); // docked pill also disappears after 5s idle
         try { el.focus({ preventScroll: true }); } catch {}
       }
     })
@@ -371,11 +442,7 @@ function expandCameraCard({ startAutoTimer = true } = {}) {
 
   const scheduleAutoDismiss = () => {
     if (!startAutoTimer) return;
-    camTimer = window.setTimeout(() => {
-      if (token === camOpToken && camState === 'expanded') {
-        collapseCameraCard({ autoDismiss: true });
-      }
-    }, AUTO_DISMISS_MS);
+    resetIdleTimer();
   };
 
   if (reduced) {
@@ -481,11 +548,24 @@ function showPhoneCameraBooking({ course, date, time }) {
     }
   });
 
-  // Keyboard toggle when docked
+  // Any tap, swipe, scroll, wheel, or non-Escape key inside pill or card resets the 5s idle timer
+  const onInteract = () => {
+    if (camState === 'expanded' || camState === 'docked') {
+      resetIdleTimer();
+    }
+  };
+  ['pointerdown', 'touchstart', 'touchmove', 'wheel'].forEach((evt) => {
+    el.addEventListener(evt, onInteract, { passive: true });
+  });
+  el.addEventListener('scroll', onInteract, { passive: true, capture: true });
+
+  // Keyboard toggle when docked; reset idle on any other key inside
   el.addEventListener('keydown', (e) => {
     if (camState === 'docked' && (e.key === 'Enter' || e.key === ' ')) {
       e.preventDefault();
       expandCameraCard({ startAutoTimer: true });
+    } else if (e.key !== 'Escape') {
+      onInteract();
     }
   });
 
@@ -628,9 +708,9 @@ function expandIsland(html, { mountCheck = false, durationMs = 3000 } = {}) {
 }
 
 export function showBookingIsland({ course, date, time }) {
-  // Phones (<744px): single seamless pill on camera that morphs into card & back;
-  // Tablet & Desktop (>=744px): keep centered confirmation card.
-  if (isPhoneViewport()) {
+  // Phones WITH a notch, Dynamic Island, or punch-hole (<744px): morphing camera pill.
+  // iPhone SE 3 (no notch/island), tablets, and desktop: keep centered confirmation card.
+  if (isPhoneViewport() && hasCameraCutout(getSafeTopPx())) {
     showPhoneCameraBooking({ course, date, time });
     return;
   }

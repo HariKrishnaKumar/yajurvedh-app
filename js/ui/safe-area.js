@@ -32,6 +32,9 @@ export function applySafeAreaFallbacks() {
   const params = new URLSearchParams(window.location.search);
   const previewSafeTop = params.has('safeTop') ? parseFloat(params.get('safeTop')) : NaN;
   const previewCutoutW = params.has('cutoutW') ? parseFloat(params.get('cutoutW')) : NaN;
+  const previewCutoutTop = params.has('cutoutTop') ? parseFloat(params.get('cutoutTop')) : NaN;
+  const previewCutoutH = params.has('cutoutH') ? parseFloat(params.get('cutoutH')) : NaN;
+  const previewHasCutout = params.has('hasCutout') ? params.get('hasCutout') : null;
 
   const envTop = measureEnvInset('safe-area-inset-top');
   const envLeft = measureEnvInset('safe-area-inset-left');
@@ -55,6 +58,15 @@ export function applySafeAreaFallbacks() {
   if (!Number.isNaN(previewCutoutW) && previewCutoutW >= 0) {
     root.style.setProperty('--camera-cutout-width', `${Math.round(previewCutoutW)}px`);
   }
+  if (!Number.isNaN(previewCutoutTop) && previewCutoutTop >= 0) {
+    root.style.setProperty('--camera-cutout-top', `${Math.round(previewCutoutTop)}px`);
+  }
+  if (!Number.isNaN(previewCutoutH) && previewCutoutH >= 0) {
+    root.style.setProperty('--camera-cutout-height', `${Math.round(previewCutoutH)}px`);
+  }
+  if (previewHasCutout !== null) {
+    root.dataset.hasCutout = previewHasCutout === '0' ? 'false' : 'true';
+  }
 }
 
 export function initSafeArea() {
@@ -66,8 +78,20 @@ export function initSafeArea() {
     if (e.data && e.data.type === 'yv:safeTop' && typeof e.data.safeTop === 'number') {
       document.documentElement.style.setProperty('--safe-top-fallback', `${Math.max(0, Math.round(e.data.safeTop))}px`);
     }
-    if (e.data && e.data.type === 'yv:cutout' && typeof e.data.cutoutW === 'number') {
-      document.documentElement.style.setProperty('--camera-cutout-width', `${Math.max(0, Math.round(e.data.cutoutW))}px`);
+    if (e.data && e.data.type === 'yv:cutout') {
+      const root = document.documentElement;
+      if (typeof e.data.hasCutout === 'boolean') {
+        root.dataset.hasCutout = String(e.data.hasCutout);
+      }
+      if (typeof e.data.cutoutW === 'number') {
+        root.style.setProperty('--camera-cutout-width', `${Math.max(0, Math.round(e.data.cutoutW))}px`);
+      }
+      if (typeof e.data.cutoutTop === 'number') {
+        root.style.setProperty('--camera-cutout-top', `${Math.max(0, Math.round(e.data.cutoutTop))}px`);
+      }
+      if (typeof e.data.cutoutH === 'number') {
+        root.style.setProperty('--camera-cutout-height', `${Math.max(0, Math.round(e.data.cutoutH))}px`);
+      }
     }
   });
 }

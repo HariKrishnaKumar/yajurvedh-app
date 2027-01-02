@@ -22,8 +22,11 @@ function buildIframeSrc(device) {
     ? window.location.hash
     : '#/';
   const safeTop = typeof device?.safeTop === 'number' ? device.safeTop : (device?.kind === 'tablet' ? 24 : 34);
-  const cutoutW = typeof device?.cutoutW === 'number' ? device.cutoutW : (device?.kind === 'tablet' ? 0 : 34);
-  return `${PREVIEW_IFRAME_URL}&safeTop=${safeTop}&cutoutW=${cutoutW}${hash}`;
+  const hasCutout = device?.kind === 'tablet' ? false : device?.hasCutout !== false;
+  const cutoutW = hasCutout ? (typeof device?.cutoutW === 'number' ? device.cutoutW : 22) : 0;
+  const cutoutTop = hasCutout ? (typeof device?.cutoutTop === 'number' ? device.cutoutTop : 8) : 0;
+  const cutoutH = hasCutout ? (typeof device?.cutoutH === 'number' ? device.cutoutH : 22) : 0;
+  return `${PREVIEW_IFRAME_URL}&safeTop=${safeTop}&hasCutout=${hasCutout ? 1 : 0}&cutoutW=${cutoutW}&cutoutTop=${cutoutTop}&cutoutH=${cutoutH}${hash}`;
 }
 
 export function mountDevicePreview(appRoot) {
@@ -213,10 +216,13 @@ export function mountDevicePreview(appRoot) {
       slot.iframe.style.height = `${device.height}px`;
       slot.iframe.title = `${device.name} preview (${device.width}×${device.height})`;
       const safeTop = typeof device.safeTop === 'number' ? device.safeTop : (device.kind === 'tablet' ? 24 : 34);
-      const cutoutW = typeof device.cutoutW === 'number' ? device.cutoutW : (device.kind === 'tablet' ? 0 : 34);
+      const hasCutout = device.kind === 'tablet' ? false : device.hasCutout !== false;
+      const cutoutW = hasCutout ? (typeof device.cutoutW === 'number' ? device.cutoutW : 22) : 0;
+      const cutoutTop = hasCutout ? (typeof device.cutoutTop === 'number' ? device.cutoutTop : 8) : 0;
+      const cutoutH = hasCutout ? (typeof device.cutoutH === 'number' ? device.cutoutH : 22) : 0;
       try {
         slot.iframe.contentWindow?.postMessage({ type: 'yv:safeTop', safeTop }, '*');
-        slot.iframe.contentWindow?.postMessage({ type: 'yv:cutout', cutoutW }, '*');
+        slot.iframe.contentWindow?.postMessage({ type: 'yv:cutout', hasCutout, cutoutW, cutoutTop, cutoutH }, '*');
       } catch {
         // ignore cross-timing errors before iframe loads
       }
