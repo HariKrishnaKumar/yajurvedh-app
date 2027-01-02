@@ -3127,7 +3127,7 @@ body.film-grain-paused::after {
   display: flex;
   flex-direction: column;
   justify-content: flex-start;
-  overflow: hidden;
+  overflow: visible; /* allow 48x48px docked touch targets around icons without clipping */
   background: #000000;
   border: 1px solid rgba(200, 169, 106, 0.3);
   border-radius: 999px;
@@ -3137,6 +3137,9 @@ body.film-grain-paused::after {
   box-shadow: 0 8px 28px rgba(0, 0, 0, 0.42);
   will-change: width, height, top, border-radius, opacity, transform;
 }
+.camera-island.is-expanded {
+  overflow: hidden;
+}
 .camera-island-head {
   width: 100%;
   height: 100%;
@@ -3145,7 +3148,7 @@ body.film-grain-paused::after {
   align-items: center;
   justify-content: center;
   gap: var(--camera-side-gap, 10px);
-  padding: 0 10px;
+  padding: 0 var(--camera-outer-pad, 10px);
   box-sizing: border-box;
 }
 .camera-island.is-expanded .camera-island-head {
@@ -3153,6 +3156,32 @@ body.film-grain-paused::after {
   justify-content: space-between;
   padding: 16px 18px 0;
   gap: 0;
+}
+.camera-tick-wrap,
+.camera-logo-wrap {
+  position: relative;
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.camera-hit-area {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 48px;
+  height: 48px;
+  min-width: 48px;
+  min-height: 48px;
+  transform: translate(-50%, -50%);
+  background: transparent;
+  cursor: pointer;
+  z-index: 2;
+}
+.camera-island.is-expanded .camera-hit-area {
+  display: none;
 }
 .camera-cutout-spacer {
   display: inline-block;
@@ -3192,6 +3221,9 @@ body.film-grain-paused::after {
   display: block;
   transform-origin: center center;
   will-change: transform, opacity;
+}
+.media-card.is-clickable-card {
+  cursor: pointer;
 }
 .camera-island-body {
   display: none;

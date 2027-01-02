@@ -188,12 +188,39 @@ export function renderServicesPage(container) {
   const detachPhysics = attachMomentumAndRubberBand(container, '.media-card');
 
   container.querySelectorAll('[data-open-detail]').forEach((btn) => {
-    btn.addEventListener('click', () => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
       const id = btn.getAttribute('data-open-detail');
       const item = catalogById.get(id);
       if (!item) return;
       const cardEl = btn.closest('.media-card');
       openServiceDetail(item, btn, { cardEl });
+    });
+  });
+
+  // Make every card on Services (Programs Offered, Why Yajurvedh, Yaju AI) open the same detail view on tap or Enter/Space.
+  // Interactive buttons/links (Call, WhatsApp, Book, Details) keep their own actions.
+  container.querySelectorAll('.media-card[data-card-id]').forEach((cardEl) => {
+    const id = cardEl.getAttribute('data-card-id');
+    const item = catalogById.get(id);
+    if (!item) return;
+
+    cardEl.classList.add('is-clickable-card', 'focus-ring');
+    cardEl.setAttribute('tabindex', '0');
+    cardEl.setAttribute('role', 'button');
+    cardEl.setAttribute('aria-label', `View details for ${item.title}`);
+
+    cardEl.addEventListener('click', (e) => {
+      if (e.target.closest('a, button, input, select, textarea, [data-no-card-open]')) return;
+      openServiceDetail(item, cardEl, { cardEl });
+    });
+
+    cardEl.addEventListener('keydown', (e) => {
+      if (e.target !== cardEl) return;
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        openServiceDetail(item, cardEl, { cardEl });
+      }
     });
   });
 

@@ -9,7 +9,8 @@ const AUTO_DISMISS_MS = 5000;
 const INITIAL_EXPAND_DELAY_MS = 160;
 const SIDE_GAP_PX = 10; // exact equal spacing between camera edge and tick/logo on both sides
 const ICON_PX = 16;
-const OUTER_PAD_PX = 10;
+const IOS_OUTER_PAD_PX = 10;
+const ANDROID_OUTER_PAD_PX = 18; // slightly wider Android pill (112px) for easy tapping
 const BORDER_PAIR_PX = 2; // 1px left + 1px right border (border-box)
 
 let islandEl = null;
@@ -107,13 +108,16 @@ function getCameraGeometry() {
   const vw = window.innerWidth || 390;
   const safeTop = getSafeTopPx();
   const { cutoutW, cutoutTop, cutoutH } = getCutoutSpec(safeTop);
+  const ua = (typeof navigator !== 'undefined' && navigator.userAgent) || '';
+  const isIos = /iPhone|iPod/i.test(ua);
+  const outerPad = isIos ? IOS_OUTER_PAD_PX : ANDROID_OUTER_PAD_PX;
 
   // Pill matches the exact top edge and height of the island/notch/punch-hole on that model
   const pillH = Math.max(22, cutoutH);
   const pillTop = cutoutTop;
 
-  // Exact symmetric layout: padL(10) + tick(16) + gapL(10) + cutoutW + gapR(10) + logo(16) + padR(10) + border(2)
-  const pillW = OUTER_PAD_PX + ICON_PX + SIDE_GAP_PX + cutoutW + SIDE_GAP_PX + ICON_PX + OUTER_PAD_PX + BORDER_PAIR_PX;
+  // Exact symmetric layout: outerPad + tick(16) + gapL(10) + cutoutW + gapR(10) + logo(16) + outerPad + border(2)
+  const pillW = outerPad + ICON_PX + SIDE_GAP_PX + cutoutW + SIDE_GAP_PX + ICON_PX + outerPad + BORDER_PAIR_PX;
 
   // Expanded card: about 85% of screen width, positioned under the status bar.
   const cardW = Math.round(vw * 0.85);
@@ -121,7 +125,7 @@ function getCameraGeometry() {
   const cardRadius = 24;
   const pillRadius = 999;
 
-  return { vw, safeTop, cutoutW, pillW, pillH, pillTop, pillRadius, sideGap: SIDE_GAP_PX, cardW, cardTop, cardRadius };
+  return { vw, safeTop, cutoutW, pillW, pillH, pillTop, pillRadius, sideGap: SIDE_GAP_PX, outerPad, cardW, cardTop, cardRadius };
 }
 
 function measureCardHeight(el, cardW) {
@@ -160,6 +164,17 @@ function ensureIsland() {
   islandEl.setAttribute('aria-live', 'polite');
   islandEl.setAttribute('aria-hidden', 'true');
   islandEl.innerHTML = `<div class="yv-island-pill-dot" aria-hidden="true"></div><span class="yv-island-pill-label">Yajurvedh</span>`;
+  // Reset idle timeout on any interaction inside the centered confirmation card (SE 3, tablets, desktop)
+  const resetCenterIdle = () => {
+    if (islandEl?.getAttribute('data-island-state') === 'expanded' && islandEl._idleMs) {
+      if (autoHideTimer) window.clearTimeout(autoHideTimer);
+      autoHideTimer = window.setTimeout(() => collapseIsland(), islandEl._idleMs);
+    }
+  };
+  ['pointerdown', 'touchstart', 'touchmove', 'wheel', 'keydown'].forEach((evt) => {
+    islandEl.addEventListener(evt, resetCenterIdle, { passive: true });
+  });
+  islandEl.addEventListener('scroll', resetCenterIdle, { passive: true, capture: true });
   document.body.appendChild(islandEl);
   return islandEl;
 }
@@ -266,10 +281,12 @@ function applyDockedStyle(el, geom) {
   el.style.borderRadius = `${geom.pillRadius}px`;
   el.style.setProperty('--cutout-gap', `${geom.cutoutW}px`);
   el.style.setProperty('--camera-side-gap', `${geom.sideGap}px`);
+  el.style.setProperty('--camera-outer-pad', `${geom.outerPad}px`);
   el.setAttribute('data-pill-width', String(geom.pillW));
   el.setAttribute('data-pill-top', String(geom.pillTop));
   el.setAttribute('data-pill-height', String(geom.pillH));
   el.setAttribute('data-side-gap', String(geom.sideGap));
+  el.setAttribute('data-outer-pad', String(geom.outerPad));
   el.setAttribute('data-safe-top', String(Math.round(geom.safeTop)));
   el.setAttribute('data-cutout-gap', String(geom.cutoutW));
 }
@@ -526,9 +543,15 @@ function showPhoneCameraBooking({ course, date, time }) {
 
   el.innerHTML = `
     <div class="camera-island-head">
-      <span class="camera-tick-slot" id="camera-tick-lottie" aria-hidden="true"></span>
+      <span class="camera-tick-wrap">
+        <span class="camera-hit-area" data-hit-target="tick" aria-hidden="true"></span>
+        <span class="camera-tick-slot" id="camera-tick-lottie" aria-hidden="true"></span>
+      </span>
       <span class="camera-cutout-spacer" aria-hidden="true"></span>
-      <img src="./images/logo.webp" alt="" width="16" height="16" class="camera-brand-logo" aria-hidden="true" />
+      <span class="camera-logo-wrap">
+        <span class="camera-hit-area" data-hit-target="logo" aria-hidden="true"></span>
+        <img src="./images/logo.webp" alt="" width="16" height="16" class="camera-brand-logo" aria-hidden="true" />
+      </span>
     </div>
     <div class="camera-island-body" aria-hidden="false">
       <div class="camera-island-eyebrow">BOOKING RECEIVED</div>
@@ -704,12 +727,13 @@ function expandIsland(html, { mountCheck = false, durationMs = 3000 } = {}) {
     }
   }
 
+  el._idleMs = durationMs;
   autoHideTimer = window.setTimeout(() => collapseIsland(), durationMs);
 }
 
 export function showBookingIsland({ course, date, time }) {
   // Phones WITH a notch, Dynamic Island, or punch-hole (<744px): morphing camera pill.
-  // iPhone SE 3 (no notch/island), tablets, and desktop: keep centered confirmation card.
+  // iPhone SE 3 (no notch/island), tablets, and desktop: keep centered confirmation card (5s idle timeout).
   if (isPhoneViewport() && hasCameraCutout(getSafeTopPx())) {
     showPhoneCameraBooking({ course, date, time });
     return;
@@ -727,7 +751,7 @@ export function showBookingIsland({ course, date, time }) {
         </div>
       </div>
     `,
-    { mountCheck: true, durationMs: 3000 }
+    { mountCheck: true, durationMs: AUTO_DISMISS_MS }
   );
 }
 

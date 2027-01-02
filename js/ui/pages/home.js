@@ -3,6 +3,7 @@ import { isReducedMotion } from '../../settings.js';
 import { Icon } from '../icons.js';
 import { renderUnifiedCard } from '../cards.js';
 import { bindMediaHandlers, escapeHtml } from '../media.js';
+import { openServiceDetail, closeActiveServiceDetail } from '../service-detail.js';
 import { attachHorizontalRubberBand, attachMomentumAndRubberBand } from '../scroll-physics.js';
 import {
   attachMagneticButtons,
@@ -317,6 +318,45 @@ export function renderHomePage(container) {
   bindMediaHandlers(container);
   staggerEntrance(container.querySelectorAll('.stat-tile'), 40);
 
+  // Tapping any "Why Yajurvedh" card on Home (or pressing Enter/Space when focused) opens the shared detail view.
+  const whyCatalog = new Map(
+    COMPANY.services.map((svc) => [
+      svc.id,
+      {
+        id: svc.id,
+        title: svc.title,
+        category: 'Why Yajurvedh',
+        photo: svc.photo,
+        alt: svc.alt,
+        bullets: svc.bullets,
+        icon: svc.icon,
+      },
+    ])
+  );
+  container.querySelectorAll('#why-yajurvedh-stack .media-card[data-card-id]').forEach((cardEl) => {
+    const id = cardEl.getAttribute('data-card-id');
+    const item = whyCatalog.get(id);
+    if (!item) return;
+
+    cardEl.classList.add('is-clickable-card', 'focus-ring');
+    cardEl.setAttribute('tabindex', '0');
+    cardEl.setAttribute('role', 'button');
+    cardEl.setAttribute('aria-label', `View details for ${item.title}`);
+
+    cardEl.addEventListener('click', (e) => {
+      if (e.target.closest('a, button, input, select, textarea, [data-no-card-open]')) return;
+      openServiceDetail(item, cardEl, { cardEl });
+    });
+
+    cardEl.addEventListener('keydown', (e) => {
+      if (e.target !== cardEl) return;
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        openServiceDetail(item, cardEl, { cardEl });
+      }
+    });
+  });
+
   const detachMag = attachMagneticButtons(container.querySelectorAll('.magnetic-btn'));
   const detachHero = attachHeroPerspective(container.querySelector('#hero-card'));
   let detachParticles = () => {};
@@ -342,5 +382,6 @@ export function renderHomePage(container) {
     detachStackPhysics();
     detachPartners();
     detachRubberList.forEach((fn) => fn());
+    closeActiveServiceDetail();
   };
 }
