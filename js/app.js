@@ -5,9 +5,11 @@ import { registerRoute, startRouter, setActiveCleanup, renderCurrentRoute } from
 import { renderAppShell, updateShellActiveNav, dismissMenu } from './ui/shell.js';
 import { initInstallPrompt } from './ui/install-prompt.js';
 import { initSafeArea } from './ui/safe-area.js';
+import { initIsland } from './ui/island-morph.js';
 import { animatePageEnter } from './motion/index.js';
 import { renderHomePage } from './ui/pages/home.js';
 import { renderServicesPage } from './ui/pages/services.js';
+import { renderBookCoursePage } from './ui/pages/book.js';
 import { renderDashboardPage } from './ui/pages/dashboard.js';
 import { renderSignUpPage, renderSignInPage } from './ui/pages/auth-pages.js';
 import { renderAboutPage } from './ui/pages/about.js';
@@ -51,6 +53,7 @@ initFilmGrainVisibility();
 applyFontFamily(getSettings().fontFamily);
 initSafeArea();
 initInstallPrompt();
+initIsland();
 
 // 2. Register routes (Profile Appearance page is dynamically code-split)
 registerRoute('/', () => {
@@ -63,6 +66,13 @@ registerRoute('/', () => {
 registerRoute('/services', () => {
   const el = ensureShell('/services');
   const cleanup = renderServicesPage(el);
+  animatePageEnter(el);
+  return cleanup;
+});
+
+registerRoute('/book', () => {
+  const el = ensureShell('/services');
+  const cleanup = renderBookCoursePage(el);
   animatePageEnter(el);
   return cleanup;
 });

@@ -72,19 +72,33 @@ export function animatePageEnter(el) {
   trackAnim(ctrl?.finished);
 }
 
-// Theme toggle pill spring (stiffness 400, damping 34)
+// PART 8 — Theme toggle pill squash & drop spring
 export function animateThemeToggle(btn, isLight, compact = false) {
   const knob = btn?.querySelector('.theme-toggle-knob');
   if (!knob) return;
-  const targetX = isLight ? (compact ? 24 : 26) : 0;
+  const max = compact ? 24 : 26;
+  const targetX = isLight ? max : 0;
+  const prevX = isLight ? 0 : max;
   if (isReducedMotion()) {
-    knob.style.transform = `translateX(${targetX}px)`;
+    const ctrl = motionAnimate(
+      knob,
+      { transform: [`translateX(${prevX}px)`, `translateX(${targetX}px)`] },
+      { duration: 0.12, ease: 'ease-out' }
+    );
+    trackAnim(ctrl?.finished);
     return;
   }
+  const midX = (prevX + targetX) / 2;
   const ctrl = motionAnimate(
     knob,
-    { transform: `translateX(${targetX}px)` },
-    { type: motionSpring, stiffness: 400, damping: 34 }
+    {
+      transform: [
+        `translateX(${prevX}px) scaleX(1) scaleY(1)`,
+        `translateX(${midX}px) scaleX(1.24) scaleY(0.82)`,
+        `translateX(${targetX}px) scaleX(1) scaleY(1)`,
+      ],
+    },
+    { type: motionSpring, stiffness: 380, damping: 26, duration: 0.28 }
   );
   trackAnim(ctrl?.finished);
 }
@@ -239,24 +253,30 @@ export function animateActiveTabPress(iconWrapEl) {
   );
 }
 
-// 4. Toggle squash: stretch 1.2x X, squash 0.85x Y for 120ms, spring back
+// 4. Toggle squash: stretch 1.24x X, squash 0.82x Y like a drop, spring back (120ms slide on reduced motion)
 export function animateToggleSquash(switchBtn, isOn) {
   const knob = switchBtn?.querySelector('.yv-switch-knob');
   if (!knob) return;
   const targetX = isOn ? 20 : 0;
+  const prevX = isOn ? 0 : 20;
   if (isReducedMotion()) {
-    knob.style.transform = `translateX(${targetX}px) scale(1, 1)`;
+    motionAnimate(
+      knob,
+      { transform: [`translateX(${prevX}px)`, `translateX(${targetX}px)`] },
+      { duration: 0.12, ease: 'ease-out' }
+    );
     return;
   }
   motionAnimate(
     knob,
     {
       transform: [
-        `translateX(${isOn ? 6 : 14}px) scaleX(1.2) scaleY(0.85)`,
+        `translateX(${prevX}px) scaleX(1) scaleY(1)`,
+        `translateX(10px) scaleX(1.24) scaleY(0.82)`,
         `translateX(${targetX}px) scaleX(1) scaleY(1)`,
       ],
     },
-    { type: motionSpring, stiffness: 400, damping: 30, duration: 0.28 }
+    { type: motionSpring, stiffness: 380, damping: 26, duration: 0.28 }
   );
   trackAnim(280);
 }

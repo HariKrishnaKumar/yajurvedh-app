@@ -41,7 +41,7 @@ function pwaAssetsPlugin() {
       for (const dir of ['icons', 'images', 'videos', 'assets']) {
         copyDir(path.join(root, dir), path.join(dist, dir));
       }
-      for (const file of ['manifest.webmanifest', 'credits.json']) {
+      for (const file of ['manifest.webmanifest', 'credits.json', '404.html']) {
         const src = path.join(root, file);
         if (fs.existsSync(src)) {
           fs.copyFileSync(src, path.join(dist, file));

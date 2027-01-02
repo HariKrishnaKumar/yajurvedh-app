@@ -123,15 +123,32 @@ export function bindPreviewThemeSwitch(btnEl, { toolbarEl, onThemeSwap } = {}) {
   const positionKnob = (mode, { animate = true } = {}) => {
     if (!knob) return;
     const targetX = mode === 'dark' ? 34 : 0;
-    if (!animate || isReducedMotion()) {
+    if (!animate) {
       knob.style.transform = `translateX(${targetX}px)`;
       return;
     }
     const prevX = mode === 'dark' ? 0 : 34;
+    if (isReducedMotion()) {
+      // Reduced motion: no squash, just a clean 120ms slide
+      motionAnimate(
+        knob,
+        { transform: [`translateX(${prevX}px)`, `translateX(${targetX}px)`] },
+        { duration: 0.12, ease: 'ease-out' }
+      );
+      return;
+    }
+    // PART 8 — Liquid drop stretch along travel direction & squash across it
+    const midX = (prevX + targetX) / 2;
     motionAnimate(
       knob,
-      { transform: [`translateX(${prevX}px)`, `translateX(${targetX}px)`] },
-      RIBBON_SPRING
+      {
+        transform: [
+          `translateX(${prevX}px) scaleX(1) scaleY(1)`,
+          `translateX(${midX}px) scaleX(1.24) scaleY(0.82)`,
+          `translateX(${targetX}px) scaleX(1) scaleY(1)`,
+        ],
+      },
+      { type: motionSpring, stiffness: 380, damping: 26, duration: 0.28 }
     );
   };
 

@@ -4,6 +4,7 @@ import { searchCatalog } from '../data.js';
 import { getUnreadCount, onNotificationsChange } from '../notifications-store.js';
 import { escapeHtml } from './media.js';
 import { createTabPill, TAB_PILL_TOKENS } from './tab-pill.js';
+import { showNotificationsIsland } from './island-morph.js';
 import {
   animateSearchOpen,
   animateSearchClose,
@@ -153,6 +154,25 @@ export function updateShellActiveNav(activeRoute, { immediate = false } = {}) {
 
 function bindShellInteractions(appRoot, initialRoute) {
   unsubNotif = onNotificationsChange(() => syncProfileUnreadBadges(appRoot));
+
+  // PART 3 — Tapping the Profile tab's notification badge plays the Island Morph
+  appRoot.querySelectorAll('[data-profile-unread-badge]').forEach((badge) => {
+    badge.style.pointerEvents = 'auto';
+    badge.setAttribute('role', 'button');
+    badge.setAttribute('tabindex', '0');
+    badge.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      showNotificationsIsland();
+    });
+    badge.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        e.stopPropagation();
+        showNotificationsIsland();
+      }
+    });
+  });
 
   bottomTabPill = createTabPill({
     navEl: appRoot.querySelector('#bottom-nav'),

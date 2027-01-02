@@ -1,25 +1,39 @@
 import { COMPANY } from '../../data.js';
+import { buildCallUrl, buildWhatsAppUrl } from '../../booking-store.js';
 import { Icon } from '../icons.js';
 import { renderUnifiedCard } from '../cards.js';
 import { bindMediaHandlers, escapeAttr } from '../media.js';
 import { openServiceDetail, closeActiveServiceDetail } from '../service-detail.js';
+import { attachMomentumAndRubberBand } from '../scroll-physics.js';
 import { attachVelocityTilt, staggerEntrance } from '../../motion/index.js';
 
 function formatYajuTitle(title) {
   return String(title || '').replace(/^Yaju-/, 'Yaju \u2013 ');
 }
 
-function renderViewDetailsBtn(id, title) {
+function renderCardActions(id, title) {
+  const callUrl = buildCallUrl();
+  const waUrl = buildWhatsAppUrl(title);
   return `
-    <button
-      type="button"
-      class="btn-view-details focus-ring"
-      data-open-detail="${escapeAttr(id)}"
-      aria-label="View details for ${escapeAttr(title)}"
-    >
-      <span>View details</span>
-      ${Icon.render('arrowRight', { size: 16 })}
-    </button>
+    <div class="service-card-actions">
+      <a href="${escapeAttr(callUrl)}" class="service-mini-pill focus-ring" aria-label="Call about ${escapeAttr(title)}">Call</a>
+      <a href="${escapeAttr(waUrl)}" target="_blank" rel="noopener noreferrer" class="service-mini-pill focus-ring" aria-label="WhatsApp about ${escapeAttr(title)}">WhatsApp</a>
+      <button
+        type="button"
+        class="service-mini-pill focus-ring"
+        data-open-detail="${escapeAttr(id)}"
+        aria-label="View details for ${escapeAttr(title)}"
+      >Details</button>
+      <a
+        href="#/book?course=${escapeAttr(id)}"
+        class="btn-gold btn-sm service-book-pill focus-ring"
+        data-book-course="${escapeAttr(id)}"
+        aria-label="Book ${escapeAttr(title)}"
+      >
+        <span>Book</span>
+        ${Icon.render('arrowRight', { size: 14 })}
+      </a>
+    </div>
   `;
 }
 
@@ -28,7 +42,7 @@ export function renderServicesPage(container) {
 
   const programCards = COMPANY.programs
     .map((prg, idx) => {
-      const detailItem = {
+      catalogById.set(prg.id, {
         id: prg.id,
         title: prg.title,
         category: 'Programs Offered',
@@ -36,8 +50,7 @@ export function renderServicesPage(container) {
         alt: prg.alt,
         bullets: prg.bullets,
         icon: prg.icon,
-      };
-      catalogById.set(prg.id, detailItem);
+      });
       return renderUnifiedCard({
         id: prg.id,
         imageId: prg.imageId,
@@ -48,14 +61,14 @@ export function renderServicesPage(container) {
         bullets: prg.bullets,
         eager: idx < 3,
         kind: 'program',
-        actionHtml: renderViewDetailsBtn(prg.id, prg.title),
+        actionHtml: renderCardActions(prg.id, prg.title),
       });
     })
     .join('');
 
   const whyCards = COMPANY.services
     .map((svc) => {
-      const detailItem = {
+      catalogById.set(svc.id, {
         id: svc.id,
         title: svc.title,
         category: 'Why Yajurvedh',
@@ -63,8 +76,7 @@ export function renderServicesPage(container) {
         alt: svc.alt,
         bullets: svc.bullets,
         icon: svc.icon,
-      };
-      catalogById.set(svc.id, detailItem);
+      });
       return renderUnifiedCard({
         id: svc.id,
         photo: svc.photo,
@@ -74,7 +86,7 @@ export function renderServicesPage(container) {
         icon: svc.icon,
         bullets: svc.bullets,
         kind: 'service',
-        actionHtml: renderViewDetailsBtn(svc.id, svc.title),
+        actionHtml: renderCardActions(svc.id, svc.title),
       });
     })
     .join('');
@@ -82,7 +94,7 @@ export function renderServicesPage(container) {
   const yajuCards = COMPANY.aiSolutions
     .map((sol) => {
       const displayTitle = formatYajuTitle(sol.title);
-      const detailItem = {
+      catalogById.set(sol.id, {
         id: sol.id,
         title: displayTitle,
         category: 'AI Enables Enterprise Solutions',
@@ -90,8 +102,7 @@ export function renderServicesPage(container) {
         alt: sol.alt,
         summary: sol.summary,
         icon: sol.icon,
-      };
-      catalogById.set(sol.id, detailItem);
+      });
       return renderUnifiedCard({
         id: sol.id,
         photo: sol.photo,
@@ -101,15 +112,23 @@ export function renderServicesPage(container) {
         icon: sol.icon,
         summary: sol.summary,
         kind: 'yaju-ai',
-        actionHtml: renderViewDetailsBtn(sol.id, displayTitle),
+        actionHtml: renderCardActions(sol.id, displayTitle),
       });
     })
     .join('');
 
   container.innerHTML = `
     <section style="display:flex;flex-direction:column;gap:12px;">
-      <span class="badge-outline-gold" style="align-self:flex-start;">Programs · Why Yajurvedh · AI Solutions</span>
-      <h1 class="font-display blur-fade-text" style="font-size:clamp(24px,3.6vw,32px);font-weight:700;">Services &amp; Programs</h1>
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <span class="badge-outline-gold" style="align-self:flex-start;">Programs · Why Yajurvedh · AI Solutions</span>
+          <h1 class="font-display blur-fade-text" style="font-size:clamp(24px,3.6vw,32px);font-weight:700;">Services &amp; Programs</h1>
+        </div>
+        <a href="#/book" class="btn-gold focus-ring" id="services-book-cta">
+          <span>Book a Course</span>
+          ${Icon.render('arrowRight', { size: 16 })}
+        </a>
+      </div>
       <p style="font-size:14px;color:var(--muted);max-width:720px;">
         Explore every program, talent offering, and enterprise AI solution from Yajurvedh in one place.
       </p>
@@ -166,6 +185,7 @@ export function renderServicesPage(container) {
   bindMediaHandlers(container);
   staggerEntrance(container.querySelectorAll('.media-card'), 25);
   const detachTilt = attachVelocityTilt(container.querySelectorAll('.tilt-card'));
+  const detachPhysics = attachMomentumAndRubberBand(container, '.media-card');
 
   container.querySelectorAll('[data-open-detail]').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -196,6 +216,7 @@ export function renderServicesPage(container) {
 
   return () => {
     detachTilt();
+    detachPhysics();
     closeActiveServiceDetail();
   };
 }

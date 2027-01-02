@@ -3,6 +3,7 @@ import { isReducedMotion } from '../../settings.js';
 import { Icon } from '../icons.js';
 import { renderUnifiedCard } from '../cards.js';
 import { bindMediaHandlers, escapeHtml } from '../media.js';
+import { attachHorizontalRubberBand, attachMomentumAndRubberBand } from '../scroll-physics.js';
 import {
   attachMagneticButtons,
   attachHeroPerspective,
@@ -326,7 +327,9 @@ export function renderHomePage(container) {
   });
   const detachTilt = attachVelocityTilt(container.querySelectorAll('.tilt-card'));
   const detachStack = attachStickyStackScale(container.querySelector('#why-yajurvedh-stack'));
+  const detachStackPhysics = attachMomentumAndRubberBand(container.querySelector('#why-yajurvedh-stack'), '.why-stack-item');
   const detachPartners = attachPartnerTouchPause(container.querySelector('#our-partners-section'));
+  const detachRubberList = Array.from(container.querySelectorAll('.partners-viewport')).map((vp) => attachHorizontalRubberBand(vp));
 
   return () => {
     disposed = true;
@@ -336,6 +339,8 @@ export function renderHomePage(container) {
     detachParticles();
     detachTilt();
     detachStack();
+    detachStackPhysics();
     detachPartners();
+    detachRubberList.forEach((fn) => fn());
   };
 }

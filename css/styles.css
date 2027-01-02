@@ -2875,6 +2875,242 @@ body.film-grain-paused::after {
   animation: none !important;
 }
 
+/* PART 1 — Services Card Actions (Call, WhatsApp, Details, Book) */
+.service-card-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.service-mini-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 32px;
+  padding: 0 10px;
+  border-radius: var(--radius-pill);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+  background: var(--surface-elevated);
+  border: 1px solid var(--border-color);
+  transition: color 140ms ease-out, border-color 140ms ease-out, background-color 140ms ease-out;
+}
+.service-mini-pill:hover {
+  color: var(--gold-text);
+  border-color: var(--gold-soft-border);
+}
+.service-book-pill {
+  min-height: 32px;
+  padding: 0 13px;
+  font-size: 12px;
+}
+
+/* PART 2 — Book a Course Page */
+.book-course-card {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+.book-picker-section {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.book-picker-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.book-picker-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.book-picker-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.book-course-pill,
+.book-time-pill {
+  min-height: 38px;
+  padding: 0 14px;
+  border-radius: var(--radius-pill);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--muted);
+  background: var(--bg);
+  border: 1px solid var(--border-strong);
+  transition: background-color 150ms ease-out, color 150ms ease-out, border-color 150ms ease-out;
+}
+.book-course-pill:hover,
+.book-time-pill:hover {
+  color: var(--text);
+  border-color: var(--gold-soft-border);
+}
+.book-course-pill.is-selected,
+.book-time-pill.is-selected {
+  background: var(--gold);
+  color: var(--on-gold);
+  border-color: var(--gold);
+  font-weight: 600;
+}
+.book-form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.book-form-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+}
+@media (min-width: 744px) {
+  .book-form-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+.book-time-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.book-textarea {
+  height: auto;
+  min-height: 92px;
+  padding: 12px 16px;
+  resize: vertical;
+}
+.book-submit-row {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* PART 3 — In-App Island Morph (below OS status bar) */
+.yv-island {
+  position: fixed;
+  top: calc(max(var(--safe-top), 12px) + 8px);
+  left: 50%;
+  transform: translateX(-50%) scale(0.42, 0.36);
+  transform-origin: center top;
+  z-index: 95;
+  width: min(320px, calc(100vw - 32px));
+  background: var(--card);
+  border: 1px solid var(--gold-soft-border);
+  border-radius: 26px;
+  box-shadow: var(--shadow-elevated);
+  padding: 14px 16px;
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+.yv-island.is-visible {
+  pointer-events: auto;
+}
+.yv-island-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.yv-island-lottie {
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+}
+.yv-island-badge-dot {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--gold);
+  color: var(--on-gold);
+  font-weight: 700;
+  font-size: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.yv-island-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.yv-island-eyebrow {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--gold-text);
+}
+.yv-island-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.yv-island-meta {
+  font-size: 12px;
+  color: var(--muted);
+}
+.yv-island-link {
+  color: var(--gold-text);
+  font-weight: 600;
+}
+
+/* PART 4 — Liquid Glass Pill Lens (SVG displacement on Chrome/Android, blur+edge on Safari/iOS) */
+.liquid-glass-pill {
+  background:
+    radial-gradient(circle at var(--spec-x, 50%) var(--spec-y, 0%), rgba(255, 255, 255, 0.38) 0%, transparent 65%),
+    linear-gradient(135deg, rgba(200, 169, 106, 0.88) 0%, rgba(168, 132, 66, 0.82) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.32);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.45),
+    inset 0 -2px 6px rgba(11, 15, 20, 0.16),
+    0 4px 16px rgba(11, 15, 20, 0.22);
+  -webkit-backdrop-filter: blur(10px) saturate(1.35);
+  backdrop-filter: blur(10px) saturate(1.35);
+}
+.liquid-glass-pill.is-gliding {
+  -webkit-backdrop-filter: blur(12px) saturate(1.45);
+  backdrop-filter: url(#yv-liquid-glass) blur(8px) saturate(1.4);
+}
+.is-safari-glass .liquid-glass-pill,
+.is-safari-glass .liquid-glass-pill.is-gliding {
+  -webkit-backdrop-filter: blur(16px) saturate(1.6);
+  backdrop-filter: blur(16px) saturate(1.6);
+  border-color: rgba(255, 255, 255, 0.52);
+}
+
+/* PART 7 — Specular Tracking Highlight on Booking Card */
+.specular-surface::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  background: radial-gradient(
+    280px circle at var(--spec-x, 50%) var(--spec-y, 0%),
+    rgba(255, 255, 255, 0.10) 0%,
+    rgba(200, 169, 106, 0.06) 35%,
+    transparent 70%
+  );
+  z-index: 1;
+}
+.specular-surface > * {
+  position: relative;
+  z-index: 2;
+}
+
 /* Reduced Motion */
 @media (prefers-reduced-motion: reduce) {
   .magic-shimmer-card::before, .skeleton { animation: none !important; }

@@ -1,14 +1,18 @@
 /**
- * Tab Pill — ColorOS-style liquid glide shared-layout pill component.
+ * Tab Pill — ColorOS-style Liquid Glass shared-layout pill component.
  * - Spring: stiffness 320, damping 28 (motion package)
  * - Stretch along travel direction: width grows up to 18% at peak speed as the
  *   leading edge arrives first and the trailing edge follows, symmetrically in
  *   both left-to-right and right-to-left directions.
+ * - Liquid Glass lens: SVG feDisplacementMap refraction on Chrome/Android,
+ *   backdrop blur + bright specular edge highlight on Safari/iPhone.
+ * - Specular tracking via DeviceOrientation on mobile.
  * - Active icon bounces up 2px when the pill lands and returns over 180ms.
  * - Reduced motion: jumps cleanly with a 120ms opacity fade, no stretch/bounce.
  */
 import { animate as motionAnimate, spring as motionSpring } from 'motion';
 import { isReducedMotion } from '../settings.js';
+import { attachSpecularTracking } from './specular.js';
 
 export const TAB_PILL_TOKENS = {
   move: { stiffness: 320, damping: 28 },
@@ -19,6 +23,30 @@ export const TAB_PILL_TOKENS = {
   bounceY: -2,
   padXMobile: 12,
 };
+
+function ensureLiquidGlassFilter() {
+  if (typeof document === 'undefined' || document.getElementById('yv-liquid-glass-svg')) return;
+  const ua = (typeof navigator !== 'undefined' && navigator.userAgent) || '';
+  const isSafari = /Safari/i.test(ua) && !/Chrome|Chromium|Edg|Android/i.test(ua);
+  document.documentElement.classList.toggle('is-safari-glass', isSafari);
+
+  const svgNS = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(svgNS, 'svg');
+  svg.setAttribute('id', 'yv-liquid-glass-svg');
+  svg.setAttribute('aria-hidden', 'true');
+  svg.setAttribute('width', '0');
+  svg.setAttribute('height', '0');
+  svg.style.cssText = 'position:fixed;width:0;height:0;overflow:hidden;pointer-events:none;';
+  svg.innerHTML = `
+    <defs>
+      <filter id="yv-liquid-glass" x="-15%" y="-15%" width="130%" height="130%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.015 0.04" numOctaves="2" result="noise" />
+        <feDisplacementMap in="SourceGraphic" in2="noise" scale="5" xChannelSelector="R" yChannelSelector="G" />
+      </filter>
+    </defs>
+  `;
+  document.body.appendChild(svg);
+}
 
 export function createTabPill({
   navEl,
@@ -32,8 +60,12 @@ export function createTabPill({
     return { setActive() {}, resize() {}, destroy() {} };
   }
 
+  ensureLiquidGlassFilter();
   pillEl.setAttribute('aria-hidden', 'true');
   pillEl.style.transformOrigin = 'center';
+  pillEl.classList.add('liquid-glass-pill');
+
+  const detachSpecular = attachSpecularTracking(pillEl);
 
   let curX = 0;
   let curW = 0;
@@ -49,6 +81,7 @@ export function createTabPill({
     try { fadeCtrl?.stop?.(); } catch {}
     ctrlMove = null;
     fadeCtrl = null;
+    pillEl.classList.remove('is-gliding');
   };
 
   const paint = (x = curX, w = curW) => {
@@ -108,7 +141,6 @@ export function createTabPill({
 
     stopSprings();
 
-    // First load or resize/rotation: place immediately with NO animation
     if (snap) {
       curX = bounds.x;
       curW = bounds.width;
@@ -117,7 +149,6 @@ export function createTabPill({
       return;
     }
 
-    // Reduced motion: jump cleanly with a 120ms opacity fade (no stretch, no bounce)
     if (isReducedMotion()) {
       curX = bounds.x;
       curW = bounds.width;
@@ -130,7 +161,8 @@ export function createTabPill({
       return;
     }
 
-    // Symmetric ColorOS liquid glide: spring (320/28) + up to 18% directional stretch
+    pillEl.classList.add('is-gliding');
+
     const startX = curX;
     const startW = curW;
     const endX = bounds.x;
@@ -144,11 +176,9 @@ export function createTabPill({
       damping,
       onUpdate: (rawP) => {
         const clampedP = Math.max(0, Math.min(1, rawP));
-        // Smooth bell curve peaking at 1.0 mid-flight -> exact 18% max stretch
         const stretch = Math.sin(clampedP * Math.PI) * maxStretch;
         const baseX = startX + (endX - startX) * rawP;
         const baseW = startW + (endW - startW) * rawP;
-        // Bias stretch along direction of travel so leading edge arrives first
         const x = movingRight
           ? baseX - stretch * 0.25
           : baseX - stretch * 0.75;
@@ -160,6 +190,7 @@ export function createTabPill({
     });
 
     Promise.resolve(ctrlMove?.finished).then(() => {
+      pillEl.classList.remove('is-gliding');
       curX = endX;
       curW = endW;
       paint(endX, endW);
@@ -167,7 +198,6 @@ export function createTabPill({
     });
   };
 
-  // Keyboard navigation: ArrowLeft / ArrowRight move focus; Enter activates naturally on <a>
   const onKeyDown = (e) => {
     const items = getItems();
     const idx = items.indexOf(document.activeElement);
@@ -181,7 +211,6 @@ export function createTabPill({
     }
   };
 
-  // Tapping already-active tab: subtle 120ms press scale (0.94) on icon
   const onClick = (e) => {
     const link = e.target.closest(itemSelector);
     if (!link || !navEl.contains(link)) return;
@@ -214,6 +243,7 @@ export function createTabPill({
     resize,
     destroy() {
       stopSprings();
+      detachSpecular();
       navEl.removeEventListener('keydown', onKeyDown);
       navEl.removeEventListener('click', onClick);
       window.removeEventListener('resize', resize);
