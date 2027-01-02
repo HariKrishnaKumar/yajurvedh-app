@@ -43,7 +43,10 @@ export function applySafeAreaFallbacks() {
   } else if (envTop === 0) {
     const { isIos, isAndroid } = detectPlatformPhone();
     if (isIos) fallbackTop = 44;
-    else if (isAndroid) fallbackTop = 28;
+    else if (isAndroid) {
+      const measuredDiff = Math.round(Math.max(0, window.innerHeight - document.documentElement.clientHeight));
+      fallbackTop = measuredDiff >= 12 && measuredDiff <= 80 ? measuredDiff : 28;
+    }
   }
 
   root.style.setProperty('--safe-top-fallback', `${Math.round(fallbackTop)}px`);
