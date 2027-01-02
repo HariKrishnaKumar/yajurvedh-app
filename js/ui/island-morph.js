@@ -626,9 +626,13 @@ function showPhoneCameraBooking({ course, date, time }) {
   };
   document.addEventListener('keydown', camKeyHandler);
 
-  // Keep docked pill / expanded card aligned on rotation or resize
+  // Keep docked pill / expanded card aligned on rotation or resize; dismiss if leaving phone width
   camResizeHandler = () => {
     if (!camEl) return;
+    if (!isPhoneViewport()) {
+      destroyCameraIsland({ restoreFocus: false });
+      return;
+    }
     const g = getCameraGeometry();
     camEl.style.setProperty('--cutout-gap', `${g.cutoutW}px`);
     if (camState === 'docked') {

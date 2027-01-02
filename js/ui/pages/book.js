@@ -1,5 +1,6 @@
 import { COMPANY } from '../../data.js';
-import { isValidEmail } from '../../auth.js';
+import { isValidEmail, getUser } from '../../auth.js';
+import { addBookedSlot } from '../../booking-store.js';
 import { Icon } from '../icons.js';
 import { escapeAttr, escapeHtml } from '../media.js';
 import { showBookingIsland } from '../island-morph.js';
@@ -73,7 +74,7 @@ export function renderBookCoursePage(container) {
       </div>
       <h1 class="font-display blur-fade-text" style="font-size:clamp(24px,3.6vw,32px);font-weight:700;">Book a Course</h1>
       <p style="font-size:14px;color:var(--muted);max-width:640px;">
-        Choose your program or Yaju AI solution and pick a preferred time. No booking is saved in this UI preview yet.
+        Choose your program or Yaju AI solution and pick a preferred time. Booked slots appear in My Booking Slots for Candidate and Customer accounts.
       </p>
     </section>
 
@@ -148,7 +149,7 @@ export function renderBookCoursePage(container) {
             ${Icon.render('arrowRight', { size: 18 })}
           </button>
           <p style="font-size:12px;color:var(--muted);text-align:center;">
-            UI preview only — booking details are not stored or sent yet.
+            Saved locally on this device under My Booking Slots.
           </p>
         </div>
       </form>
@@ -204,9 +205,19 @@ export function renderBookCoursePage(container) {
   container.querySelector('#book-course-form')?.addEventListener('submit', (e) => {
     e.preventDefault();
     if (submitBtn.disabled) return;
-    // UI-only: do NOT store or send anything; trigger Island Morph confirmation
+    const user = getUser();
+    const courseTitle = selectedCourse?.title || 'Yajurvedh Course';
+    addBookedSlot({
+      courseId: selectedCourse?.id || '',
+      course: courseTitle,
+      category: selectedCourse?.group || 'Programs Offered',
+      date: dateIn.value,
+      time: selectedTime,
+      status: 'Confirmed',
+      userEmail: user.email || '',
+    });
     showBookingIsland({
-      course: selectedCourse?.title || 'Yajurvedh Course',
+      course: courseTitle,
       date: dateIn.value,
       time: selectedTime,
     });

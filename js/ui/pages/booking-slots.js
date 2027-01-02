@@ -1,139 +1,137 @@
+import { animate as motionAnimate, spring as motionSpring } from 'motion';
 import { getUser } from '../../auth.js';
+import { getBookedSlots } from '../../booking-store.js';
 import { isReducedMotion } from '../../settings.js';
 import { Icon } from '../icons.js';
 import { escapeHtml, escapeAttr } from '../media.js';
 
-// Nature morph cycle: forest -> mountain -> river -> forest
-// Local WebP assets fetched via Unsplash API into images/nature/ (credits in credits.json)
-const NATURE_CYCLE = [
-  { key: 'forest', src: './images/nature/forest.webp', scene: 'Forest trees in morning sun rays' },
-  { key: 'mountain', src: './images/nature/mountain.webp', scene: 'Snow-capped mountain peaks and valley' },
-  { key: 'river', src: './images/nature/river.webp', scene: 'Calm river winding between trees' },
+const RECEDE_SPRING = { type: motionSpring, stiffness: 380, damping: 32 };
+
+// Fixed nature photo assigned one per card in order: forest -> mountain -> river -> repeat
+// Local WebP assets fetched from Unsplash API into images/nature/ (credits in credits.json)
+const NATURE_PHOTOS = [
+  { key: 'forest', src: './images/nature/forest.webp', alt: 'Forest trees in morning sun rays' },
+  { key: 'mountain', src: './images/nature/mountain.webp', alt: 'Snow-capped mountain peaks and valley' },
+  { key: 'river', src: './images/nature/river.webp', alt: 'Calm river winding between trees' },
 ];
 
-const HOLD_MS = 2000;
-const FADE_MS = 1200;
-const STEP_MS = HOLD_MS + FADE_MS;
-
-// Sample data only (no saving)
-const SAMPLE_BOOKING_SLOTS = [
-  {
-    id: 'slot-1',
-    course: 'Boot Camp',
-    category: 'Programs Offered',
-    date: 'Thu, 14 Jan 2027',
-    time: '09:30 AM – 11:30 AM · Morning',
-    status: 'Confirmed',
-    startIndex: 0, // forest
-  },
-  {
-    id: 'slot-2',
-    course: 'AI and Digital Literacy',
-    category: 'Programs Offered',
-    date: 'Tue, 19 Jan 2027',
-    time: '02:00 PM – 04:00 PM · Afternoon',
-    status: 'Confirmed',
-    startIndex: 1, // mountain
-  },
-  {
-    id: 'slot-3',
-    course: 'Business Analytics',
-    category: 'Programs Offered',
-    date: 'Sat, 23 Jan 2027',
-    time: '06:00 PM – 07:30 PM · Evening',
-    status: 'Pending',
-    startIndex: 2, // river
-  },
-  {
-    id: 'slot-4',
-    course: 'Elevate & Excel',
-    category: 'Programs Offered',
-    date: 'Wed, 27 Jan 2027',
-    time: '10:00 AM – 12:00 PM · Morning',
-    status: 'Pending',
-    startIndex: 0, // forest (offset phase vs slot-1)
-  },
-];
-
-function startCardCycle(cardEl, startIndex, phaseDelayMs) {
-  const layers = Array.from(cardEl.querySelectorAll('.slot-nature-layer'));
-  if (layers.length < 2) return () => {};
-
-  let activeIdx = startIndex % layers.length;
-  let timer = null;
-  let startTimeout = null;
-  let visible = false;
-  let disposed = false;
-
-  const showLayer = (idx) => {
-    layers.forEach((img, i) => {
-      const isActive = i === idx;
-      img.classList.toggle('is-active', isActive);
-      img.setAttribute('data-active', String(isActive));
-      if (isActive) img.removeAttribute('aria-hidden');
-      else img.setAttribute('aria-hidden', 'true');
-    });
-    cardEl.setAttribute('data-current-theme', layers[idx].getAttribute('data-theme-key') || '');
+function formatTimeLabel(timeVal) {
+  const map = {
+    morning: 'Morning',
+    afternoon: 'Afternoon',
+    evening: 'Evening',
   };
+  const key = String(timeVal || '').trim().toLowerCase();
+  return map[key] || (timeVal ? String(timeVal) : 'Flexible');
+}
 
-  // Initialize starting slide cleanly
-  showLayer(activeIdx);
+function formatDateLabel(dateStr) {
+  if (!dateStr) return 'Date TBD';
+  const parsed = new Date(`${dateStr}T00:00:00`);
+  if (Number.isNaN(parsed.getTime())) return dateStr;
+  return parsed.toLocaleDateString('en-IN', {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  });
+}
 
-  if (isReducedMotion()) {
-    return () => {};
-  }
+/**
+ * Stacked recede effect matching the detail view:
+ *   - As the user scrolls past a sticky card, it scales down toward 0.94,
+ *     shifts upward toward -16px, and dims by up to 40% (opacity 0.60).
+ *   - Uses stiffness 380 / damping 32 spring on mount so cards settle like a pile.
+ *   - Under prefers-reduced-motion: plain vertical list with no stickiness or recede.
+ */
+function attachStackedRecede(listEl) {
+  if (!listEl || isReducedMotion()) return () => {};
+  const items = Array.from(listEl.querySelectorAll('.booking-stack-item'));
+  if (!items.length) return () => {};
 
-  const advance = () => {
-    if (disposed || !visible || isReducedMotion()) return;
-    activeIdx = (activeIdx + 1) % layers.length;
-    showLayer(activeIdx);
-  };
-
-  const startTimer = () => {
-    if (timer || startTimeout || disposed || isReducedMotion()) return;
-    startTimeout = window.setTimeout(() => {
-      startTimeout = null;
-      if (disposed || !visible) return;
-      advance();
-      timer = window.setInterval(advance, STEP_MS);
-    }, HOLD_MS + phaseDelayMs);
-  };
-
-  const stopTimer = () => {
-    if (startTimeout) {
-      window.clearTimeout(startTimeout);
-      startTimeout = null;
+  // Subtle spring entrance matching detail-view stacked recede (stiffness 380, damping 32)
+  items.forEach((item, idx) => {
+    const card = item.querySelector('.booking-slot-card');
+    if (!card) return;
+    if (idx > 0 && idx < 4) {
+      const initScale = Math.max(0.92, 1 - idx * 0.025);
+      const initY = idx * 8;
+      motionAnimate(
+        card,
+        {
+          transform: [`translateY(${initY}px) scale(${initScale.toFixed(3)})`, 'translateY(0px) scale(1)'],
+          opacity: [Math.max(0.7, 1 - idx * 0.1), 1],
+        },
+        RECEDE_SPRING
+      );
     }
-    if (timer) {
-      window.clearInterval(timer);
-      timer = null;
-    }
-  };
+  });
 
-  // Pause cycle whenever card scrolls off screen
-  let observer = null;
-  if ('IntersectionObserver' in window) {
-    observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.target !== cardEl) continue;
-          visible = entry.isIntersecting;
-          if (visible) startTimer();
-          else stopTimer();
+  if (items.length < 2) return () => {};
+
+  let rafId = null;
+
+  const update = () => {
+    rafId = null;
+    if (isReducedMotion()) {
+      items.forEach((item) => {
+        const card = item.querySelector('.booking-slot-card');
+        if (card) {
+          card.style.transform = '';
+          card.style.opacity = '';
         }
-      },
-      { threshold: 0.1 }
-    );
-    observer.observe(cardEl);
-  } else {
-    visible = true;
-    startTimer();
-  }
+      });
+      return;
+    }
+
+    for (let i = 0; i < items.length; i++) {
+      const cur = items[i];
+      const next = items[i + 1];
+      const card = cur.querySelector('.booking-slot-card');
+      if (!card) continue;
+
+      if (!next) {
+        card.style.transform = 'translateY(0px) scale(1)';
+        card.style.opacity = '1';
+        continue;
+      }
+
+      const curRect = cur.getBoundingClientRect();
+      const nextRect = next.getBoundingClientRect();
+      const height = Math.max(1, curRect.height);
+
+      // As the next card moves up over this card, recede scale 1 -> 0.94, y 0 -> -16px, opacity 1 -> 0.60
+      const overlap = Math.max(0, Math.min(height, curRect.bottom - nextRect.top));
+      const progress = overlap / height;
+      const scale = 1 - progress * 0.06;
+      const y = -progress * 16;
+      const opacity = 1 - progress * 0.4;
+
+      card.style.transform = `translateY(${y.toFixed(1)}px) scale(${scale.toFixed(4)})`;
+      card.style.opacity = opacity.toFixed(3);
+    }
+  };
+
+  const onScroll = () => {
+    if (rafId !== null) return;
+    rafId = requestAnimationFrame(update);
+  };
+
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+  requestAnimationFrame(update);
 
   return () => {
-    disposed = true;
-    stopTimer();
-    observer?.disconnect();
+    window.removeEventListener('scroll', onScroll);
+    window.removeEventListener('resize', onScroll);
+    if (rafId !== null) cancelAnimationFrame(rafId);
+    items.forEach((item) => {
+      const card = item.querySelector('.booking-slot-card');
+      if (card) {
+        card.style.transform = '';
+        card.style.opacity = '';
+      }
+    });
   };
 }
 
@@ -156,68 +154,87 @@ export function renderBookingSlotsPage(container) {
     return () => {};
   }
 
-  const cardsHtml = SAMPLE_BOOKING_SLOTS.map((slot, idx) => {
-    const startIdx = slot.startIndex % NATURE_CYCLE.length;
-    const isConfirmed = slot.status === 'Confirmed';
-    const imagesHtml = NATURE_CYCLE.map(
-      (img, imgIdx) => `
-        <img
-          src="${escapeAttr(img.src)}"
-          alt="${escapeAttr(img.scene)}"
-          width="1200"
-          height="800"
-          loading="${idx < 2 && imgIdx === startIdx ? 'eager' : 'lazy'}"
-          data-theme-key="${escapeAttr(img.key)}"
-          data-active="${imgIdx === startIdx}"
-          ${imgIdx === startIdx ? '' : 'aria-hidden="true"'}
-          class="slot-nature-layer ${imgIdx === startIdx ? 'is-active' : ''}"
-        />
-      `
-    ).join('');
+  // Real saved bookings only (newest first), no sample or unbooked slots
+  const bookings = getBookedSlots(user.email || '');
 
-    return `
-      <li class="yv-card booking-slot-card" data-slot-id="${escapeAttr(slot.id)}" data-current-theme="${escapeAttr(NATURE_CYCLE[startIdx].key)}">
-        <div class="booking-slot-media">
-          ${imagesHtml}
-          <div class="booking-slot-scrim" aria-hidden="true"></div>
-        </div>
-        <div class="booking-slot-info">
-          <div class="booking-slot-top">
-            <span class="booking-slot-status ${isConfirmed ? 'is-confirmed' : 'is-pending'}">${escapeHtml(slot.status)}</span>
-            <span class="booking-slot-cat">${escapeHtml(slot.category)}</span>
-          </div>
-          <h2 class="booking-slot-course">${escapeHtml(slot.course)}</h2>
-          <div class="booking-slot-schedule">
-            <span class="booking-slot-date tabular-nums">${escapeHtml(slot.date)}</span>
-            <span class="booking-slot-time">${escapeHtml(slot.time)}</span>
-          </div>
-          <a href="#/book" class="booking-slot-action focus-ring" aria-label="View or request another slot for ${escapeAttr(slot.course)}">
-            <span>Book another slot</span>
-            ${Icon.render('arrowRight', { size: 16, active: true })}
-          </a>
-        </div>
-      </li>
+  if (bookings.length === 0) {
+    container.innerHTML = `
+      <section class="booking-slots-header booking-slots-constrained">
+        <h1 class="booking-slots-title">My Booking Slots</h1>
+        <p class="booking-slots-sub">
+          Your confirmed and pending bookings from the Book a Course flow appear here.
+        </p>
+      </section>
+
+      <section class="yv-card booking-slots-empty booking-slots-constrained" id="booking-slots-empty">
+        <div class="admin-restricted-icon">${Icon.render('clipboard', { size: 26, active: true })}</div>
+        <h2 class="font-display" style="font-size:20px;font-weight:600;">No booked slots yet</h2>
+        <p style="font-size:14px;color:var(--muted);max-width:360px;">
+          Book a program or Yaju AI solution and it will appear at the top of your stack.
+        </p>
+        <a href="#/book" class="btn-gold focus-ring" id="empty-book-cta" style="min-height:44px;">
+          <span>Book a course</span>
+          ${Icon.render('arrowRight', { size: 16 })}
+        </a>
+      </section>
     `;
-  }).join('');
+    return () => {};
+  }
+
+  const cardsHtml = bookings
+    .map((slot, idx) => {
+      const photo = NATURE_PHOTOS[idx % NATURE_PHOTOS.length];
+      const isConfirmed = slot.status !== 'Pending';
+      return `
+        <li class="booking-stack-item" style="--stack-index:${idx};" data-slot-id="${escapeAttr(slot.id)}">
+          <article class="yv-card booking-slot-card" data-photo-key="${escapeAttr(photo.key)}">
+            <div class="booking-slot-media">
+              <img
+                src="${escapeAttr(photo.src)}"
+                alt="${escapeAttr(photo.alt)}"
+                width="1200"
+                height="800"
+                loading="${idx < 2 ? 'eager' : 'lazy'}"
+                class="booking-slot-fixed-img"
+              />
+              <div class="booking-slot-scrim" aria-hidden="true"></div>
+            </div>
+            <div class="booking-slot-info">
+              <div class="booking-slot-top">
+                <span class="booking-slot-status ${isConfirmed ? 'is-confirmed' : 'is-pending'}">${escapeHtml(isConfirmed ? 'Confirmed' : 'Pending')}</span>
+                <span class="booking-slot-cat">${escapeHtml(slot.category || 'Programs Offered')}</span>
+              </div>
+              <h2 class="booking-slot-course">${escapeHtml(slot.course)}</h2>
+              <div class="booking-slot-schedule">
+                <span class="booking-slot-date tabular-nums">${escapeHtml(formatDateLabel(slot.date))}</span>
+                <span class="booking-slot-time">${escapeHtml(formatTimeLabel(slot.time))}</span>
+              </div>
+              <a href="#/book" class="booking-slot-action focus-ring" aria-label="Book another course slot">
+                <span>Book another course</span>
+                ${Icon.render('arrowRight', { size: 16, active: true })}
+              </a>
+            </div>
+          </article>
+        </li>
+      `;
+    })
+    .join('');
 
   container.innerHTML = `
-    <section class="booking-slots-header">
-      <h1 class="booking-slots-title">My Booking Slots</h1>
+    <section class="booking-slots-header booking-slots-constrained">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+        <h1 class="booking-slots-title">My Booking Slots</h1>
+        <span class="badge-gold tabular-nums">${bookings.length} booked</span>
+      </div>
       <p class="booking-slots-sub">
-        Your upcoming sample training and mentoring sessions. Dates and statuses are preview data only.
+        Your saved bookings appear newest first. Scroll to move through the stack.
       </p>
     </section>
 
-    <ul class="booking-slots-list" id="booking-slots-list" aria-label="My Booking Slots">
+    <ul class="booking-slots-list booking-recede-stack booking-slots-constrained" id="booking-slots-list" aria-label="My Booking Slots">
       ${cardsHtml}
     </ul>
   `;
 
-  const cleanups = Array.from(container.querySelectorAll('.booking-slot-card')).map((cardEl, idx) =>
-    startCardCycle(cardEl, SAMPLE_BOOKING_SLOTS[idx].startIndex, idx * 650)
-  );
-
-  return () => {
-    cleanups.forEach((fn) => fn());
-  };
+  return attachStackedRecede(container.querySelector('#booking-slots-list'));
 }
