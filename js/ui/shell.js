@@ -14,13 +14,20 @@ import {
 const ALL_NAV_ITEMS = [
   { route: '/', label: 'Home', icon: 'home' },
   { route: '/services', label: 'Services', icon: 'services' },
+  { route: '/booking-slots', label: 'Slots', icon: 'clipboard', candidateOnly: true },
   { route: '/dashboard', label: 'Dashboard', icon: 'dashboard', adminOnly: true },
   { route: '/profile', label: 'Profile', icon: 'profile', badge: true },
 ];
 
 function getVisibleNavItems() {
-  const isAdmin = (getUser().role || '') === 'Admin';
-  return ALL_NAV_ITEMS.filter((item) => !item.adminOnly || isAdmin);
+  const role = getUser().role || '';
+  const isAdmin = role === 'Admin';
+  const isCandidate = role === 'Candidate';
+  return ALL_NAV_ITEMS.filter((item) => {
+    if (item.adminOnly) return isAdmin;
+    if (item.candidateOnly) return isCandidate;
+    return true;
+  });
 }
 
 let bottomTabPill = null;

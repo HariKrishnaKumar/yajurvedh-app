@@ -10,6 +10,7 @@ import { animatePageEnter } from './motion/index.js';
 import { renderHomePage } from './ui/pages/home.js';
 import { renderServicesPage } from './ui/pages/services.js';
 import { renderBookCoursePage } from './ui/pages/book.js';
+import { renderBookingSlotsPage } from './ui/pages/booking-slots.js';
 import { renderDashboardPage } from './ui/pages/dashboard.js';
 import { renderSignUpPage, renderSignInPage } from './ui/pages/auth-pages.js';
 import { renderAboutPage } from './ui/pages/about.js';
@@ -20,18 +21,18 @@ const desktopMQ = window.matchMedia ? window.matchMedia('(min-width: 1024px)') :
 
 let shellMounted = false;
 let mainEl = null;
-let lastShellIsAdmin = null;
+let lastShellRole = null;
 let routerStarted = false;
 let previewCleanup = null;
 let previewModeActive = false;
 
 function ensureShell(route) {
   dismissMenu(true);
-  const isAdmin = (getUser().role || '') === 'Admin';
-  if (!shellMounted || lastShellIsAdmin !== isAdmin || !appRoot.querySelector('.app-shell')) {
+  const role = getUser().role || '';
+  if (!shellMounted || lastShellRole !== role || !appRoot.querySelector('.app-shell')) {
     mainEl = renderAppShell(appRoot, route);
     shellMounted = true;
-    lastShellIsAdmin = isAdmin;
+    lastShellRole = role;
   } else {
     updateShellActiveNav(route);
   }
@@ -73,6 +74,14 @@ registerRoute('/services', () => {
 registerRoute('/book', () => {
   const el = ensureShell('/services');
   const cleanup = renderBookCoursePage(el);
+  animatePageEnter(el);
+  return cleanup;
+});
+
+registerRoute('/booking-slots', () => {
+  const isCandidate = (getUser().role || '') === 'Candidate';
+  const el = ensureShell(isCandidate ? '/booking-slots' : '');
+  const cleanup = renderBookingSlotsPage(el);
   animatePageEnter(el);
   return cleanup;
 });

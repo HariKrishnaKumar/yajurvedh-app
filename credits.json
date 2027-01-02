@@ -321,6 +321,48 @@
         "mobile": "images/cards/ai-digital-literacy-800.webp",
         "tablet": "images/cards/ai-digital-literacy-1200.webp"
       }
+    },
+    {
+      "id": "nature-forest",
+      "group": "My Booking Slots",
+      "file": "forest",
+      "title": "Forest",
+      "photographer": "Sebastian Unrau",
+      "photographerUrl": "https://unsplash.com/@sebastian_unrau",
+      "url": "https://unsplash.com/photos/trees-on-forest-with-sun-rays-sp-p7uuT0tw",
+      "license": "Unsplash",
+      "source": "Sebastian Unrau (Unsplash)",
+      "files": {
+        "desktop": "images/nature/forest.webp"
+      }
+    },
+    {
+      "id": "nature-mountain",
+      "group": "My Booking Slots",
+      "file": "mountain",
+      "title": "Mountain",
+      "photographer": "Kalen Emsley",
+      "photographerUrl": "https://unsplash.com/@kalenemsley",
+      "url": "https://unsplash.com/photos/snow-capped-mountains-with-valley-and-forest-Bkci_8qcdvQ",
+      "license": "Unsplash",
+      "source": "Kalen Emsley (Unsplash)",
+      "files": {
+        "desktop": "images/nature/mountain.webp"
+      }
+    },
+    {
+      "id": "nature-river",
+      "group": "My Booking Slots",
+      "file": "river",
+      "title": "River",
+      "photographer": "Jon Flobrant",
+      "photographerUrl": "https://unsplash.com/@jonflobrant",
+      "url": "https://unsplash.com/photos/body-of-water-between-trees-under-cloudy-sky-rB7-LCa_diU",
+      "license": "Unsplash",
+      "source": "Jon Flobrant (Unsplash)",
+      "files": {
+        "desktop": "images/nature/river.webp"
+      }
     }
   ]
 }
