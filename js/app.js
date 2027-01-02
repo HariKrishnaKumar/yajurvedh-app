@@ -79,8 +79,8 @@ registerRoute('/book', () => {
 });
 
 registerRoute('/booking-slots', () => {
-  const isCandidate = (getUser().role || '') === 'Candidate';
-  const el = ensureShell(isCandidate ? '/booking-slots' : '');
+  const canView = ['Candidate', 'Customer'].includes(getUser().role || '');
+  const el = ensureShell(canView ? '/booking-slots' : '');
   const cleanup = renderBookingSlotsPage(el);
   animatePageEnter(el);
   return cleanup;

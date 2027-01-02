@@ -70,6 +70,8 @@ function startCardCycle(cardEl, startIndex, phaseDelayMs) {
       const isActive = i === idx;
       img.classList.toggle('is-active', isActive);
       img.setAttribute('data-active', String(isActive));
+      if (isActive) img.removeAttribute('aria-hidden');
+      else img.setAttribute('aria-hidden', 'true');
     });
     cardEl.setAttribute('data-current-theme', layers[idx].getAttribute('data-theme-key') || '');
   };
@@ -137,16 +139,16 @@ function startCardCycle(cardEl, startIndex, phaseDelayMs) {
 
 export function renderBookingSlotsPage(container) {
   const user = getUser();
-  const isCandidate = (user.role || '') === 'Candidate';
+  const canAccess = ['Candidate', 'Customer'].includes(user.role || '');
 
-  // Strict Candidate-only role gate: Admin, Customer, Worker, and public must never see booking slots
-  if (!isCandidate) {
+  // Strict Candidate & Customer role gate: Admin, Worker, and public users must never see booking slots
+  if (!canAccess) {
     container.innerHTML = `
-      <section class="yv-card admin-restricted" aria-label="Candidate access required">
+      <section class="yv-card admin-restricted" aria-label="Candidate or Customer access required">
         <div class="admin-restricted-icon">${Icon.render('shield', { size: 28, active: true })}</div>
-        <h1 class="font-display" style="font-size:22px;font-weight:700;">Candidate access only</h1>
+        <h1 class="font-display" style="font-size:22px;font-weight:700;">Restricted access</h1>
         <p style="font-size:14px;color:var(--muted);max-width:420px;">
-          My Booking Slots is available only to Candidate accounts. Your current role is <strong>${escapeHtml(user.role || 'Guest')}</strong>.
+          My Booking Slots is available only to Candidate and Customer accounts. Your current role is <strong>${escapeHtml(user.role || 'Guest')}</strong>.
         </p>
         <a href="#/" class="btn-gold focus-ring">Return home</a>
       </section>
@@ -161,13 +163,13 @@ export function renderBookingSlotsPage(container) {
       (img, imgIdx) => `
         <img
           src="${escapeAttr(img.src)}"
-          alt=""
+          alt="${escapeAttr(img.scene)}"
           width="1200"
           height="800"
           loading="${idx < 2 && imgIdx === startIdx ? 'eager' : 'lazy'}"
           data-theme-key="${escapeAttr(img.key)}"
-          data-scene-desc="${escapeAttr(img.scene)}"
           data-active="${imgIdx === startIdx}"
+          ${imgIdx === startIdx ? '' : 'aria-hidden="true"'}
           class="slot-nature-layer ${imgIdx === startIdx ? 'is-active' : ''}"
         />
       `
@@ -175,9 +177,9 @@ export function renderBookingSlotsPage(container) {
 
     return `
       <li class="yv-card booking-slot-card" data-slot-id="${escapeAttr(slot.id)}" data-current-theme="${escapeAttr(NATURE_CYCLE[startIdx].key)}">
-        <div class="booking-slot-media" aria-hidden="true">
+        <div class="booking-slot-media">
           ${imagesHtml}
-          <div class="booking-slot-scrim"></div>
+          <div class="booking-slot-scrim" aria-hidden="true"></div>
         </div>
         <div class="booking-slot-info">
           <div class="booking-slot-top">

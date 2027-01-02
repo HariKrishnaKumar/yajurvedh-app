@@ -14,7 +14,7 @@ import {
 const ALL_NAV_ITEMS = [
   { route: '/', label: 'Home', icon: 'home' },
   { route: '/services', label: 'Services', icon: 'services' },
-  { route: '/booking-slots', label: 'Slots', icon: 'clipboard', candidateOnly: true },
+  { route: '/booking-slots', label: 'Slots', icon: 'clipboard', allowedRoles: ['Candidate', 'Customer'] },
   { route: '/dashboard', label: 'Dashboard', icon: 'dashboard', adminOnly: true },
   { route: '/profile', label: 'Profile', icon: 'profile', badge: true },
 ];
@@ -22,10 +22,9 @@ const ALL_NAV_ITEMS = [
 function getVisibleNavItems() {
   const role = getUser().role || '';
   const isAdmin = role === 'Admin';
-  const isCandidate = role === 'Candidate';
   return ALL_NAV_ITEMS.filter((item) => {
     if (item.adminOnly) return isAdmin;
-    if (item.candidateOnly) return isCandidate;
+    if (Array.isArray(item.allowedRoles)) return item.allowedRoles.includes(role);
     return true;
   });
 }
